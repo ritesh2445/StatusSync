@@ -19,7 +19,7 @@ class RegistrationForm(forms.Form):
         widget=forms.EmailInput(attrs={'placeholder': 'you@example.com', 'class': 'form-input'}),
     )
     role = forms.ChoiceField(
-        choices=UserProfile.ROLE_CHOICES,
+        choices=[c for c in UserProfile.ROLE_CHOICES if c[0] != UserProfile.ROLE_ADMIN],
         initial=UserProfile.ROLE_MEMBER,
         widget=forms.Select(attrs={'class': 'form-input'}),
     )
