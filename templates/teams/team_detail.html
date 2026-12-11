@@ -85,6 +85,13 @@
           {% csrf_token %}
           <button type="submit" name="regenerate_code" value="1" class="btn btn-secondary btn-sm">Regenerate Code</button>
         </form>
+        <hr style="border:none; border-top:1px solid var(--border); margin:1rem 0;" />
+        <p class="muted mb-2">Or add someone directly by username:</p>
+        <form method="post" class="flex-gap">
+          {% csrf_token %}
+          <input type="text" name="add_member_username" class="form-input" placeholder="@username" required style="flex:1;" />
+          <button type="submit" class="btn btn-primary btn-sm">Add</button>
+        </form>
       </div>
 
       <div class="card">

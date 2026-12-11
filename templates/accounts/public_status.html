@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}{{ target_profile.display_name }} (@{{ target_user.username }}) — Live Status | StatusSync{% endblock %}
+
+{% block content %}
+<div class="auth-stage">
+  <div class="auth-wrapper" style="max-width:480px;">
+    <div class="card">
+      <div class="flex-between mb-2">
+        <div class="flex-gap">
+          <div class="avatar-circle" style="width:44px; height:44px; font-size:1rem;">
+            {{ target_profile.display_name|slice:":1"|upper }}
+          </div>
+          <div>
+            <h1 class="page-title" style="font-size:1.3rem;">{{ target_profile.display_name }}</h1>
+            <div class="muted">@{{ target_user.username }}{% if target_profile.job_title %} · {{ target_profile.job_title }}{% endif %}</div>
+          </div>
+        </div>
+        <span class="status-pill badge-{{ current_status.color_class }}">
+          <span class="status-dot dot-{{ current_status.color_class }}"></span> {{ current_status.category_label }}
+        </span>
+      </div>
+
+      <div class="member-card mb-2" style="padding:1.1rem 1.2rem;">
+        <div style="font-size:1.08rem; font-weight:600; color:var(--text-primary);">{{ current_status.message }}</div>
+        {% if not current_status.is_default_available %}
+          <div class="mono mt-1" style="color:var(--blue); font-size:0.86rem;" data-countdown="{{ current_status.remaining_seconds }}">
+            {{ current_status.remaining_display }} remaining
+          </div>
+        {% else %}
+          <div class="muted mt-1">Available now</div>
+        {% endif %}
+      </div>
+
+      <div class="flex-gap" style="justify-content:space-between;">
+        <button type="button"
+                class="btn btn-primary btn-sm"
+                onclick="shareDirectStatus('{{ share_url|escapejs }}', '{{ target_profile.display_name|escapejs }} is {{ current_status.category_label|escapejs }}: {{ current_status.message|escapejs }}', this)">
+          Share Status Link
+        </button>
+
+        {% if user.is_authenticated and user != target_user %}
+          {% if is_friend %}
+            <span class="status-pill badge-success">✓ Friend Added</span>
+          {% else %}
+            <form method="post" action="{% url 'add_friend' %}" style="display:inline;">
+              {% csrf_token %}
+              <input type="hidden" name="username" value="{{ target_user.username }}" />
+              <input type="hidden" name="next" value="{{ request.path }}" />
+              <button type="submit" class="btn btn-secondary btn-sm">+ Add Friend</button>
+            </form>
+          {% endif %}
+        {% elif not user.is_authenticated %}
+          <a href="{% url 'register' %}" class="btn btn-secondary btn-sm">Join StatusSync</a>
+        {% else %}
+          <a href="{% url 'dashboard' %}" class="btn btn-secondary btn-sm">← Dashboard</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

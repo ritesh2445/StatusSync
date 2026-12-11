@@ -41,9 +41,9 @@ def team_list_view(request):
     )
 
 
-@role_required(UserProfile.ROLE_MANAGER, UserProfile.ROLE_ADMIN)
+@login_required
 def create_team_view(request):
-    """Create a new team with an automatically generated invitation code."""
+    """Allow any authenticated user to create a new team with an auto-generated invitation code."""
     if request.method == 'POST':
         form = TeamForm(request.POST)
         if form.is_valid():
@@ -98,6 +98,20 @@ def team_detail_view(request, team_id):
         return redirect('team_list')
 
     if request.method == 'POST' and is_manager_or_admin:
+        if 'add_member_username' in request.POST:
+            uname = request.POST.get('add_member_username', '').strip().lstrip('@')
+            target = User.objects.filter(username__iexact=uname, is_active=True).first()
+            if not target:
+                messages.error(request, f'No active user found with username "@{uname}".')
+            elif target == team.manager:
+                messages.info(request, f'@{target.username} is already the manager of this team.')
+            elif TeamMembership.objects.filter(team=team, user=target).exists():
+                messages.info(request, f'@{target.username} is already in "{team.name}".')
+            else:
+                TeamMembership.objects.create(team=team, user=target)
+                messages.success(request, f'Added @{target.username} to "{team.name}"!')
+            return redirect('team_detail', team_id=team.id)
+
         if 'regenerate_code' in request.POST:
             code = generate_invite_code()
             while Team.objects.filter(invite_code=code).exists():

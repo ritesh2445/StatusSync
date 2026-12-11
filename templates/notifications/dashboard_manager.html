@@ -13,6 +13,9 @@
     <p class="page-subtitle">Real-time availability across your managed teams.</p>
   </div>
   <div class="flex-gap">
+    <button type="button"
+            onclick="shareDirectStatus('{{ share_url|escapejs }}', '{{ user_profile.display_name|escapejs }} is {{ current_status.category_label|escapejs }}: {{ current_status.message|escapejs }}', this)"
+            class="btn btn-secondary btn-sm">🔗 Share Status</button>
     <a href="{% url 'create_team' %}" class="btn btn-secondary">+ Create Team</a>
     <a href="{% url 'create_status' %}" class="btn btn-primary">+ Custom Status</a>
   </div>
@@ -137,6 +140,31 @@
       {% empty %}
         <p class="muted">No recent updates from team members.</p>
       {% endfor %}
+
+      <div class="card-header mt-3">
+        <h2 class="card-title">Friends ({{ friends_data|length }})</h2>
+      </div>
+      <form method="post" action="{% url 'add_friend' %}" class="flex-gap mb-2">
+        {% csrf_token %}
+        <input type="text" name="username" class="form-input" placeholder="Add friend by @username" required style="flex:1; min-width:150px;" />
+        <button type="submit" class="btn btn-primary btn-sm">+ Add</button>
+      </form>
+      <div class="member-list" id="friendsBoard">
+        {% for fr in friends_data %}
+          <div class="member-row" data-member-id="{{ fr.user.id }}">
+            <div>
+              <div class="member-name"><a href="{% url 'public_status' fr.user.username %}" style="color:var(--text-primary);">{{ fr.user.profile.display_name }}</a> <span class="muted">@{{ fr.user.username }}</span></div>
+              <div class="muted member-status-msg">{{ fr.status.message }}</div>
+            </div>
+            <div class="flex-gap" style="flex-wrap:nowrap;">
+              <span class="status-pill badge-{{ fr.status.color_class }}"><span class="status-dot dot-{{ fr.status.color_class }}"></span> {{ fr.status.category_label }}</span>
+              <form method="post" action="{% url 'remove_friend' fr.user.id %}" style="display:inline;">{% csrf_token %}<button type="submit" class="btn btn-danger btn-sm">×</button></form>
+            </div>
+          </div>
+        {% empty %}
+          <p class="muted">Add friends by username to follow their live availability.</p>
+        {% endfor %}
+      </div>
     </div>
   </div>
 {% else %}

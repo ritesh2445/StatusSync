@@ -86,21 +86,23 @@ document.addEventListener('DOMContentLoaded', () => {
           badge.style.display = data.unread_count > 0 ? 'inline-block' : 'none';
         }
 
-        // Update teammate cards if present
-        const board = document.getElementById('teammatesBoard');
-        if (board && Array.isArray(data.teammates)) {
+        // Update teammate & friend cards if present
+        const boards = [document.getElementById('teammatesBoard'), document.getElementById('friendsBoard')].filter(Boolean);
+        if (boards.length > 0 && Array.isArray(data.teammates)) {
           data.teammates.forEach((tm) => {
-            const card = board.querySelector(`[data-member-id="${tm.id}"]`);
-            if (!card) return;
-            const pill = card.querySelector('.status-pill');
-            const msgEl = card.querySelector('.member-status-msg');
-            const remEl = card.querySelector('.member-status-rem');
-            if (pill) {
-              pill.className = `status-pill badge-${tm.status.color_class}`;
-              pill.innerHTML = `<span class="status-dot dot-${tm.status.color_class}"></span> ${tm.status.category_label}`;
-            }
-            if (msgEl) msgEl.textContent = tm.status.message;
-            if (remEl) remEl.textContent = tm.status.remaining_display;
+            boards.forEach((board) => {
+              const card = board.querySelector(`[data-member-id="${tm.id}"]`);
+              if (!card) return;
+              const pill = card.querySelector('.status-pill');
+              const msgEl = card.querySelector('.member-status-msg');
+              const remEl = card.querySelector('.member-status-rem');
+              if (pill) {
+                pill.className = `status-pill badge-${tm.status.color_class}`;
+                pill.innerHTML = `<span class="status-dot dot-${tm.status.color_class}"></span> ${tm.status.category_label}`;
+              }
+              if (msgEl) msgEl.textContent = tm.status.message;
+              if (remEl) remEl.textContent = tm.status.remaining_display;
+            });
           });
         }
 
@@ -133,4 +135,35 @@ function enableBrowserNotifications() {
       new Notification('StatusSync', { body: 'Browser notifications enabled!' });
     }
   });
+}
+
+async function shareDirectStatus(url, text, btnEl) {
+  const shareText = `${text} — ${url}`;
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: 'StatusSync Live Status', text, url });
+      return;
+    } catch (e) {
+      // User cancelled or share unsupported; fall back to clipboard copy
+    }
+  }
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(url);
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = url;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+    if (btnEl) {
+      const orig = btnEl.textContent;
+      btnEl.textContent = '✓ Link Copied!';
+      setTimeout(() => { btnEl.textContent = orig; }, 2200);
+    }
+  } catch (err) {
+    prompt('Copy your direct status link:', shareText);
+  }
 }

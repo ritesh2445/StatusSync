@@ -10,7 +10,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 
 from .decorators import get_or_create_profile, role_required
 from .forms import AdminUserManageForm, ProfileUpdateForm, RegistrationForm
-from .models import UserProfile
+from .models import Friendship, UserProfile
 
 
 def landing_view(request):
@@ -272,3 +272,67 @@ def password_change_view(request):
 def help_view(request):
     """Help and documentation page for StatusSync web app & Chrome extension."""
     return render(request, 'accounts/help.html')
+
+
+def public_status_view(request, username):
+    """Direct shareable live status page for any active user (/u/<username>/)."""
+    from statuses.services import expire_overdue_statuses, get_user_current_status
+
+    target_user = get_object_or_404(User, username__iexact=username.strip().lstrip('@'), is_active=True)
+    expire_overdue_statuses(user=target_user)
+    target_profile = get_or_create_profile(target_user)
+    current_status = get_user_current_status(target_user)
+    is_friend = (
+        request.user.is_authenticated
+        and request.user != target_user
+        and Friendship.objects.filter(user=request.user, friend=target_user).exists()
+    )
+    share_url = request.build_absolute_uri()
+
+    return render(
+        request,
+        'accounts/public_status.html',
+        {
+            'target_user': target_user,
+            'target_profile': target_profile,
+            'current_status': current_status,
+            'is_friend': is_friend,
+            'share_url': share_url,
+        },
+    )
+
+
+@login_required
+def add_friend_view(request):
+    """Add a friend by username so their live status appears on your dashboard."""
+    if request.method == 'POST':
+        raw = request.POST.get('username', '').strip().lstrip('@')
+        if not raw:
+            messages.error(request, 'Please enter a username to add as a friend.')
+        else:
+            target = User.objects.filter(username__iexact=raw, is_active=True).first()
+            if not target:
+                messages.error(request, f'No user found with username "@{raw}".')
+            elif target == request.user:
+                messages.warning(request, 'You cannot add yourself as a friend.')
+            else:
+                _, created = Friendship.objects.get_or_create(user=request.user, friend=target)
+                if created:
+                    get_or_create_profile(target)
+                    messages.success(request, f'Added @{target.username} to your friends!')
+                else:
+                    messages.info(request, f'@{target.username} is already in your friends list.')
+    next_url = request.POST.get('next', '')
+    if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+        return redirect(next_url)
+    return redirect('dashboard')
+
+
+@login_required
+def remove_friend_view(request, friend_id):
+    """Remove a friend from the current user's friends list."""
+    if request.method == 'POST':
+        deleted, _ = Friendship.objects.filter(user=request.user, friend_id=friend_id).delete()
+        if deleted:
+            messages.info(request, 'Friend removed from your list.')
+    return redirect('dashboard')

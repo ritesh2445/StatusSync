@@ -8,9 +8,7 @@
     <p class="page-subtitle">Create teams, join with invitation codes, and view member availability.</p>
   </div>
   <div class="flex-gap">
-    {% if user_profile.is_team_manager or user_profile.is_admin %}
-      <a href="{% url 'create_team' %}" class="btn btn-primary">+ Create Team</a>
-    {% endif %}
+    <a href="{% url 'create_team' %}" class="btn btn-primary">+ Create Team</a>
     {% if not user_profile.is_admin %}
       <a href="{% url 'join_team' %}" class="btn btn-secondary">Join with Code</a>
     {% endif %}

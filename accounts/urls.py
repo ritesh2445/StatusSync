@@ -11,6 +11,9 @@ urlpatterns = [
     path('settings/', views.account_settings_view, name='account_settings'),
     path('password-change/', views.password_change_view, name='password_change'),
     path('help/', views.help_view, name='help'),
+    path('u/<str:username>/', views.public_status_view, name='public_status'),
+    path('friends/add/', views.add_friend_view, name='add_friend'),
+    path('friends/<int:friend_id>/remove/', views.remove_friend_view, name='remove_friend'),
     path(
         'password-reset/',
         auth_views.PasswordResetView.as_view(template_name='accounts/password_reset.html'),

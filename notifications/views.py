@@ -5,7 +5,7 @@ from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 
 from accounts.decorators import get_or_create_profile, role_required
-from accounts.models import UserProfile
+from accounts.models import Friendship, UserProfile
 from statuses.models import StatusTemplate, StatusUpdate
 from statuses.services import ensure_default_templates, expire_overdue_statuses, get_user_current_status
 from teams.models import Team, TeamMembership
@@ -25,6 +25,13 @@ def dashboard_view(request):
     current_status = get_user_current_status(request.user)
     recent_notifications = Notification.objects.filter(user=request.user)[:5]
     quick_templates = StatusTemplate.objects.filter(is_active=True)[:5]
+    share_url = request.build_absolute_uri(f'/u/{request.user.username}/')
+
+    friendships = Friendship.objects.filter(user=request.user).select_related('friend', 'friend__profile')
+    friends_data = []
+    for fr in friendships:
+        get_or_create_profile(fr.friend)
+        friends_data.append({'user': fr.friend, 'status': get_user_current_status(fr.friend)})
 
     if profile.is_admin:
         total_users = User.objects.count()
@@ -97,6 +104,8 @@ def dashboard_view(request):
                 'recent_team_updates': recent_team_updates,
                 'recent_notifications': recent_notifications,
                 'quick_templates': quick_templates,
+                'friends_data': friends_data,
+                'share_url': share_url,
             },
         )
 
@@ -143,6 +152,8 @@ def dashboard_view(request):
             'unread_count': unread_count,
             'recent_notifications': recent_notifications,
             'quick_templates': quick_templates,
+            'friends_data': friends_data,
+            'share_url': share_url,
         },
     )
 

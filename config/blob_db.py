@@ -18,6 +18,7 @@ BLOB_PATHNAME = 'db/statussync.sqlite3'
 _LOCK = threading.Lock()
 _LAST_ETAG = None
 _INITIALIZED = False
+_MIGRATED = False
 
 
 def is_blob_db_enabled():
@@ -45,16 +46,16 @@ def _blob_client():
 
 def pull_db(force: bool = False):
     """Ensure /tmp/statussync.sqlite3 matches the latest Private Vercel Blob state."""
-    global _LAST_ETAG, _INITIALIZED
+    global _LAST_ETAG, _INITIALIZED, _MIGRATED
     if not is_blob_db_enabled():
         return
 
     with _LOCK:
+        from vercel.blob import BlobNotFoundError
+
         blob = _blob_client()
         db_file = _db_path()
         db_file.parent.mkdir(parents=True, exist_ok=True)
-
-        from vercel.blob import BlobNotFoundError
 
         remote_etag = None
         remote_exists = False
@@ -75,6 +76,13 @@ def pull_db(force: bool = False):
             os.replace(tmp_file, db_file)
             _LAST_ETAG = remote_etag
             _INITIALIZED = True
+            if not _MIGRATED:
+                before_mig = _file_sha256(db_file)
+                call_command('migrate', interactive=False, verbosity=0)
+                connections.close_all()
+                _MIGRATED = True
+                if _file_sha256(db_file) != before_mig:
+                    _upload_locked(blob, db_file)
             return
 
         # First-ever initialization: create clean production schema (zero demo users)
@@ -88,6 +96,7 @@ def pull_db(force: bool = False):
             connections.close_all()
             _upload_locked(blob, db_file)
             _INITIALIZED = True
+            _MIGRATED = True
 
 
 def _upload_locked(blob, db_file: Path):

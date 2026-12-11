@@ -47,9 +47,10 @@ class StatusSyncTestSuite(TestCase):
 
     def test_role_based_access(self):
         self.client.force_login(self.member_user)
-        # Member cannot access admin users page or create team
+        # Member cannot access admin pages, but any user can create a team
         self.assertEqual(self.client.get(reverse('admin_users')).status_code, 302)
-        self.assertEqual(self.client.get(reverse('create_team')).status_code, 302)
+        self.assertEqual(self.client.get(reverse('admin_statuses')).status_code, 302)
+        self.assertEqual(self.client.get(reverse('create_team')).status_code, 200)
 
         self.client.force_login(self.admin_user)
         self.assertEqual(self.client.get(reverse('admin_users')).status_code, 200)
@@ -427,3 +428,42 @@ class StatusSyncTestSuite(TestCase):
         )
         self.assertEqual(cancel_res.status_code, 200)
         self.assertTrue(cancel_res.json()['current_status']['is_default_available'])
+
+    def test_anyone_create_team_direct_share_and_friends_by_username(self):
+        from accounts.models import Friendship
+
+        # 1. Member creates a team directly and adds another user by @username
+        self.client.force_login(self.member_user)
+        resp = self.client.post(reverse('create_team'), {'name': 'Friends Squad', 'description': 'Open team'})
+        self.assertEqual(resp.status_code, 302)
+        team = Team.objects.get(name='Friends Squad')
+        add_m = self.client.post(reverse('team_detail', args=[team.id]), {'add_member_username': '@mgr1'})
+        self.assertEqual(add_m.status_code, 302)
+        self.assertTrue(TeamMembership.objects.filter(team=team, user=self.manager_user).exists())
+
+        # 2. Direct public status sharing (/u/<username>/) works for guests
+        StatusUpdate.objects.create(
+            user=self.member_user,
+            category=StatusUpdate.CATEGORY_DEEP_WORK,
+            message='Shipping live share feature',
+            expires_at=timezone.now() + timedelta(minutes=40),
+            is_active=True,
+        )
+        self.client.logout()
+        pub_resp = self.client.get(reverse('public_status', args=[self.member_user.username]))
+        self.assertEqual(pub_resp.status_code, 200)
+        self.assertContains(pub_resp, 'Shipping live share feature')
+
+        # 3. Add friend by username, verify live polling includes friend, and remove friend
+        self.client.force_login(self.manager_user)
+        add_f = self.client.post(reverse('add_friend'), {'username': '@mem1'})
+        self.assertRedirects(add_f, reverse('dashboard'))
+        self.assertTrue(Friendship.objects.filter(user=self.manager_user, friend=self.member_user).exists())
+
+        poll = self.client.get(reverse('dashboard_poll_api')).json()
+        friend_usernames = [tm['username'] for tm in poll['teammates']]
+        self.assertIn('mem1', friend_usernames)
+
+        rem_f = self.client.post(reverse('remove_friend', args=[self.member_user.id]))
+        self.assertRedirects(rem_f, reverse('dashboard'))
+        self.assertFalse(Friendship.objects.filter(user=self.manager_user, friend=self.member_user).exists())

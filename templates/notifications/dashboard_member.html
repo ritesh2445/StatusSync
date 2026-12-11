@@ -13,6 +13,10 @@
     <p class="page-subtitle">Manage your live availability, focus sessions, and status history.</p>
   </div>
   <div class="flex-gap">
+    <button type="button"
+            onclick="shareDirectStatus('{{ share_url|escapejs }}', '{{ user_profile.display_name|escapejs }} is {{ current_status.category_label|escapejs }}: {{ current_status.message|escapejs }}', this)"
+            class="btn btn-secondary btn-sm">🔗 Share Status</button>
+    <a href="{% url 'public_status' user.username %}" class="btn btn-secondary btn-sm">View Public Card</a>
     <button type="button" onclick="enableBrowserNotifications()" class="btn btn-secondary btn-sm">🔔 Alerts</button>
     <a href="{% url 'create_status' %}" class="btn btn-primary">+ Set Status</a>
   </div>
@@ -114,6 +118,44 @@
         </div>
       {% empty %}
         <p class="muted">No statuses logged yet. Use any preset above or click <strong>+ Set Status</strong>.</p>
+      {% endfor %}
+    </div>
+
+    <div class="card-header mt-3">
+      <h2 class="card-title">Friends by Username ({{ friends_data|length }})</h2>
+      <a href="{% url 'team_list' %}" class="muted" style="font-size:0.84rem;">Teams →</a>
+    </div>
+    <form method="post" action="{% url 'add_friend' %}" class="flex-gap mb-2">
+      {% csrf_token %}
+      <input type="text" name="username" class="form-input" placeholder="Enter friend's @username" required style="flex:1; min-width:180px;" />
+      <button type="submit" class="btn btn-primary btn-sm">+ Add Friend</button>
+    </form>
+    <div class="member-list" id="friendsBoard">
+      {% for fr in friends_data %}
+        <div class="member-row" data-member-id="{{ fr.user.id }}">
+          <div class="flex-gap" style="flex-wrap:nowrap;">
+            <div class="avatar-circle">{{ fr.user.profile.display_name|slice:":1"|upper }}</div>
+            <div>
+              <div class="member-name">
+                <a href="{% url 'public_status' fr.user.username %}" style="color:var(--text-primary);">{{ fr.user.profile.display_name }}</a>
+                <span class="muted" style="font-weight:400;">@{{ fr.user.username }}</span>
+              </div>
+              <div class="muted member-status-msg">{{ fr.status.message }}</div>
+            </div>
+          </div>
+          <div class="flex-gap" style="flex-wrap:nowrap;">
+            <span class="muted mono member-status-rem" style="font-size:0.78rem; color:var(--blue);">{{ fr.status.remaining_display }}</span>
+            <span class="status-pill badge-{{ fr.status.color_class }}">
+              <span class="status-dot dot-{{ fr.status.color_class }}"></span> {{ fr.status.category_label }}
+            </span>
+            <form method="post" action="{% url 'remove_friend' fr.user.id %}" style="display:inline;">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-danger btn-sm" title="Remove friend">×</button>
+            </form>
+          </div>
+        </div>
+      {% empty %}
+        <p class="muted">No friends added yet. Enter a username above to see their live availability here.</p>
       {% endfor %}
     </div>
 

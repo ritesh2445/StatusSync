@@ -47,3 +47,18 @@ class UserProfile(models.Model):
 
     def __str__(self):
         return f"{self.display_name} ({self.get_role_display()})"
+
+
+class Friendship(models.Model):
+    """Direct friend connection added by username so users can follow each other's live status."""
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='friendships')
+    friend = models.ForeignKey(User, on_delete=models.CASCADE, related_name='friended_by')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('user', 'friend')
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.user.username} -> {self.friend.username}"
