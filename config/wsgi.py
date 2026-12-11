@@ -15,12 +15,23 @@ os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings')
 application = get_wsgi_application()
 
 
-def _bootstrap_vercel_sqlite():
-    """Initialize a writable SQLite database in /tmp on Vercel cold starts."""
+def _bootstrap_vercel_db():
+    """Initialize database on Vercel cold starts (Postgres via DATABASE_URL or writable /tmp SQLite)."""
     from django.conf import settings
     from django.core.management import call_command
 
     if not getattr(settings, 'IS_VERCEL', False):
+        return
+
+    if getattr(settings, 'USES_EXTERNAL_DB', False):
+        try:
+            from django.contrib.auth.models import User
+            if User.objects.exists():
+                return
+        except Exception:
+            call_command('migrate', interactive=False, verbosity=0)
+        if os.environ.get('STATUSSYNC_SEED_DEMO', 'True').lower() in ('true', '1', 'yes'):
+            call_command('seed_demo', verbosity=0)
         return
 
     db_path = Path(settings.DATABASES['default']['NAME'])
@@ -38,7 +49,7 @@ def _bootstrap_vercel_sqlite():
         call_command('seed_demo', verbosity=0)
 
 
-_bootstrap_vercel_sqlite()
+_bootstrap_vercel_db()
 
 # Vercel @vercel/python looks for a top-level WSGI callable named ``app``.
 app = application

@@ -41,7 +41,7 @@
       <div class="flex-gap">
         <span class="status-pill badge-{{ current_status.color_class }}">{{ current_status.category_label }}</span>
         {% if not current_status.is_default_available %}
-          <span class="mono" style="color:var(--neon-cyan); font-size:0.86rem;" data-countdown="{{ current_status.remaining_seconds }}">
+          <span class="mono" style="color:var(--blue); font-size:0.86rem;" data-countdown="{{ current_status.remaining_seconds }}">
             {{ current_status.remaining_display }} remaining
           </span>
         {% endif %}
@@ -71,6 +71,14 @@
 </div>
 
 {% if managed_teams %}
+  {% if managed_teams|length > 1 %}
+    <div class="flex-gap mb-2">
+      <span class="muted" style="font-weight:600;">Switch Team:</span>
+      {% for t in managed_teams %}
+        <a href="?team={{ t.id }}" class="btn btn-sm {% if selected_team and t.id == selected_team.id %}btn-primary{% else %}btn-secondary{% endif %}">{{ t.name }}</a>
+      {% endfor %}
+    </div>
+  {% endif %}
   <div class="stat-strip">
     <div class="stat-item"><div class="stat-label">Total Members</div><div class="stat-value">{{ counts.total }}</div></div>
     <div class="stat-item"><div class="stat-label" style="color:var(--success);">Available</div><div class="stat-value" style="color:var(--success);">{{ counts.available }}</div></div>
@@ -83,7 +91,7 @@
       <div class="card-header">
         <div>
           <h2 class="card-title">{{ selected_team.name }}</h2>
-          <div class="muted">Invite Code: <span class="mono" style="color:var(--neon-cyan);">{{ selected_team.invite_code }}</span></div>
+          <div class="muted">Invite Code: <span class="mono" style="color:var(--blue);">{{ selected_team.invite_code }}</span></div>
         </div>
         <a href="{% url 'team_detail' selected_team.id %}" class="btn btn-secondary btn-sm">Manage Team</a>
       </div>
@@ -100,7 +108,7 @@
                 </div>
               </div>
               <div class="flex-gap" style="flex-wrap:nowrap;">
-                <span class="muted mono member-status-rem" style="font-size:0.78rem; color:var(--neon-cyan);">{{ tm.status.remaining_display }}</span>
+                <span class="muted mono member-status-rem" style="font-size:0.78rem; color:var(--blue);">{{ tm.status.remaining_display }}</span>
                 <span class="status-pill badge-{{ tm.status.color_class }}">
                   <span class="status-dot dot-{{ tm.status.color_class }}"></span> {{ tm.status.category_label }}
                 </span>

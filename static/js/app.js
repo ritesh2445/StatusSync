@@ -71,6 +71,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const pollUrl = pollConfig.getAttribute('data-poll-url');
     const intervalMs = (parseInt(pollConfig.getAttribute('data-interval'), 10) || 15) * 1000;
     let lastNotifId = null;
+    let pollInitialized = false;
 
     async function pollDashboard() {
       try {
@@ -106,16 +107,18 @@ document.addEventListener('DOMContentLoaded', () => {
         // Browser notification if supported and permitted
         if (data.unread_notifications && data.unread_notifications.length > 0) {
           const latest = data.unread_notifications[0];
-          if (lastNotifId !== null && latest.id !== lastNotifId && 'Notification' in window && Notification.permission === 'granted') {
+          if (pollInitialized && latest.id !== lastNotifId && 'Notification' in window && Notification.permission === 'granted') {
             new Notification('StatusSync', { body: latest.message });
           }
           lastNotifId = latest.id;
         }
+        pollInitialized = true;
       } catch (err) {
         // Silent fail on transient network error
       }
     }
 
+    pollDashboard();
     setInterval(pollDashboard, intervalMs);
   }
 });

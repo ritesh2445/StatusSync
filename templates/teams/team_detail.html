@@ -58,7 +58,7 @@
                 <span class="status-dot dot-{{ row.status.color_class }}"></span> {{ row.status.category_label }}
               </span>
               {% if is_manager_or_admin %}
-                <form method="post" action="{% url 'remove_member' team.id row.user.id %}" onsubmit="return confirm('Remove {{ row.user.username }}?');">
+                <form method="post" action="{% url 'remove_member' team.id row.user.id %}" onsubmit="return confirm('Remove {{ row.user.username|escapejs }}?');">
                   {% csrf_token %}
                   <button type="submit" class="btn btn-danger btn-sm">Remove</button>
                 </form>
@@ -97,12 +97,13 @@
             <div class="form-group">
               <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
               {{ field }}
+              {% if field.errors %}<div class="form-error">{{ field.errors|striptags }}</div>{% endif %}
             </div>
           {% endfor %}
           <button type="submit" class="btn btn-primary btn-sm">Update Team</button>
         </form>
-        <hr style="border:none; border-top:1px solid var(--border-subtle); margin:1rem 0;" />
-        <form method="post" action="{% url 'delete_team' team.id %}" onsubmit="return confirm('Permanently delete {{ team.name }}?');">
+        <hr style="border:none; border-top:1px solid var(--border); margin:1rem 0;" />
+        <form method="post" action="{% url 'delete_team' team.id %}" onsubmit="return confirm('Permanently delete {{ team.name|escapejs }}?');">
           {% csrf_token %}
           <button type="submit" class="btn btn-danger btn-sm">Delete Team</button>
         </form>

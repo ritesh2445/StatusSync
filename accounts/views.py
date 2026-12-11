@@ -40,12 +40,24 @@ def register_view(request):
                 first_name=first_name,
                 last_name=last_name,
             )
-            UserProfile.objects.create(
+            profile = UserProfile.objects.create(
                 user=user,
                 role=form.cleaned_data['role'],
                 job_title=form.cleaned_data.get('job_title', ''),
             )
             login(request, user)
+            request.session['_ss_user_snapshot'] = {
+                'id': user.pk,
+                'username': user.username,
+                'email': user.email,
+                'first_name': user.first_name,
+                'last_name': user.last_name,
+                'password': user.password,
+                'role': profile.role,
+                'job_title': profile.job_title,
+                'is_staff': user.is_staff,
+                'is_superuser': user.is_superuser,
+            }
             messages.success(request, f'Welcome to StatusSync, {first_name}!')
             return redirect('dashboard')
     else:
@@ -66,10 +78,19 @@ def login_view(request):
         password = request.POST.get('password', '')
 
         username = identifier
+        matched_user = None
         if '@' in identifier:
             matched_user = User.objects.filter(email__iexact=identifier).first()
             if matched_user:
                 username = matched_user.username
+        else:
+            matched_user = User.objects.filter(username__iexact=identifier).first()
+            if matched_user:
+                username = matched_user.username
+
+        if matched_user and not matched_user.is_active and matched_user.check_password(password):
+            messages.error(request, 'Your account has been deactivated by an administrator.')
+            return render(request, 'accounts/login.html', {'next': next_url})
 
         user = authenticate(request, username=username, password=password)
         if user is not None:
@@ -77,8 +98,20 @@ def login_view(request):
                 messages.error(request, 'Your account has been deactivated by an administrator.')
             else:
                 login(request, user)
-                get_or_create_profile(user)
-                messages.success(request, f'Welcome back, {user.profile.display_name}!')
+                profile = get_or_create_profile(user)
+                request.session['_ss_user_snapshot'] = {
+                    'id': user.pk,
+                    'username': user.username,
+                    'email': user.email,
+                    'first_name': user.first_name,
+                    'last_name': user.last_name,
+                    'password': user.password,
+                    'role': profile.role,
+                    'job_title': profile.job_title,
+                    'is_staff': user.is_staff,
+                    'is_superuser': user.is_superuser,
+                }
+                messages.success(request, f'Welcome back, {profile.display_name}!')
                 if next_url and url_has_allowed_host_and_scheme(
                     url=next_url,
                     allowed_hosts={request.get_host()},
@@ -252,6 +285,10 @@ def password_change_view(request):
         if form.is_valid():
             user = form.save()
             update_session_auth_hash(request, user)
+            snap = request.session.get('_ss_user_snapshot')
+            if isinstance(snap, dict):
+                snap['password'] = user.password
+                request.session['_ss_user_snapshot'] = snap
             messages.success(request, 'Your password has been updated securely.')
             return redirect('account_settings')
     else:

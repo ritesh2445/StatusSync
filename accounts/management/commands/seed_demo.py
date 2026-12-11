@@ -1,4 +1,6 @@
 from datetime import timedelta
+import hashlib
+from django.contrib.auth.hashers import make_password
 from django.contrib.auth.models import User
 from django.core.management.base import BaseCommand
 from django.utils import timezone
@@ -35,23 +37,34 @@ class Command(BaseCommand):
                 defaults={'email': email, 'first_name': fname, 'last_name': lname},
             )
             if created:
-                user.set_password(pw)
+                # Deterministic salt keeps session auth hashes identical across Vercel Lambdas
+                user.password = make_password(pw, salt=f'statussync_{uname}')
                 if role == UserProfile.ROLE_ADMIN:
                     user.is_staff = True
                     user.is_superuser = True
                 user.save()
-            UserProfile.objects.get_or_create(user=user, defaults={'role': role, 'job_title': title})
+            det_token = hashlib.sha256(f'statussync_token_{uname}'.encode('utf-8')).hexdigest()[:48]
+            UserProfile.objects.get_or_create(
+                user=user,
+                defaults={'role': role, 'job_title': title, 'api_token': det_token},
+            )
             created_users[uname] = user
 
         team1, _ = Team.objects.get_or_create(
             name='MCA Project Team Alpha',
             manager=created_users['manager'],
-            defaults={'description': 'Core full-stack development and architecture team.'},
+            defaults={
+                'description': 'Core full-stack development and architecture team.',
+                'invite_code': 'MC9O7VDG',
+            },
         )
         team2, _ = Team.objects.get_or_create(
             name='Design & QA Guild',
             manager=created_users['manager2'],
-            defaults={'description': 'UI/UX polish, Chrome extension testing, and documentation.'},
+            defaults={
+                'description': 'UI/UX polish, Chrome extension testing, and documentation.',
+                'invite_code': 'CWKAQLUO',
+            },
         )
 
         for mk in ('priya', 'rohan', 'ananya'):

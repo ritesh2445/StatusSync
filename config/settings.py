@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/5.1/ref/settings/
 """
 
 import os
+import urllib.parse
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -58,6 +59,10 @@ if IS_VERCEL:
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
+    SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SAMESITE = 'Lax'
+    SESSION_COOKIE_AGE = 60 * 60 * 24 * 7
+    SESSION_ENGINE = 'django.contrib.sessions.backends.signed_cookies'
 
 
 # Application definition
@@ -79,6 +84,7 @@ MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    'accounts.middleware.ServerlessUserSyncMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
@@ -109,21 +115,39 @@ WSGI_APPLICATION = 'config.wsgi.application'
 
 
 # Database
-# https://docs.djangoproject.com/en/5.1/ref/settings/#databases
-# On Vercel serverless, the project directory is read-only; use writable /tmp storage.
+# Supports external PostgreSQL via DATABASE_URL / POSTGRES_URL (e.g., Neon on Vercel),
+# falling back cleanly to SQLite locally (db.sqlite3) or writable /tmp on Vercel.
 
-SQLITE_DB_PATH = (
-    Path(os.environ.get('DJANGO_SQLITE_PATH', '/tmp/statussync.sqlite3'))
-    if IS_VERCEL
-    else BASE_DIR / 'db.sqlite3'
-)
+_db_url = (os.environ.get('DATABASE_URL') or os.environ.get('POSTGRES_URL') or '').strip()
+USES_EXTERNAL_DB = _db_url.startswith(('postgres://', 'postgresql://'))
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': SQLITE_DB_PATH,
+if USES_EXTERNAL_DB:
+    _parsed = urllib.parse.urlparse(_db_url)
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': _parsed.path.lstrip('/'),
+            'USER': urllib.parse.unquote(_parsed.username or ''),
+            'PASSWORD': urllib.parse.unquote(_parsed.password or ''),
+            'HOST': _parsed.hostname or '',
+            'PORT': str(_parsed.port or 5432),
+            'CONN_MAX_AGE': 60,
+            'OPTIONS': {'sslmode': 'require'},
+        }
     }
-}
+    SQLITE_DB_PATH = None
+else:
+    SQLITE_DB_PATH = (
+        Path(os.environ.get('DJANGO_SQLITE_PATH', '/tmp/statussync.sqlite3'))
+        if IS_VERCEL
+        else BASE_DIR / 'db.sqlite3'
+    )
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': SQLITE_DB_PATH,
+        }
+    }
 
 
 # Password validation
@@ -162,7 +186,9 @@ USE_TZ = True
 
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
-STATIC_ROOT = BASE_DIR / 'staticfiles'
+STATIC_ROOT = Path('/tmp/staticfiles') if IS_VERCEL else BASE_DIR / 'staticfiles'
+if IS_VERCEL:
+    STATIC_ROOT.mkdir(parents=True, exist_ok=True)
 WHITENOISE_USE_FINDERS = True
 STORAGES = {
     'default': {

@@ -100,6 +100,10 @@ def _auth_token_user(request):
 @require_POST
 def ext_login_api(request):
     """Authenticate Chrome extension user and return their API token."""
+    settings_obj = NotificationSettings.get_settings()
+    if not settings_obj.extension_enabled:
+        return JsonResponse({'error': 'Chrome extension access is currently disabled by the administrator.'}, status=403)
+
     try:
         data = json.loads(request.body.decode('utf-8'))
     except Exception:
@@ -172,6 +176,10 @@ def ext_state_api(request):
 @require_POST
 def ext_status_api(request):
     """Create, update, or cancel status from the Chrome extension."""
+    settings_obj = NotificationSettings.get_settings()
+    if not settings_obj.extension_enabled:
+        return JsonResponse({'error': 'Chrome extension access is currently disabled by the administrator.'}, status=403)
+
     user = _auth_token_user(request)
     if not user:
         return JsonResponse({'error': 'Unauthorized'}, status=401)

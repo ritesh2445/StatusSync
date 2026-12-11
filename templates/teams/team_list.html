@@ -41,7 +41,7 @@
             <td>{{ team.member_count }}</td>
             <td class="flex-gap">
               <a href="{% url 'team_detail' team.id %}" class="btn btn-secondary btn-sm">Manage</a>
-              <form method="post" action="{% url 'delete_team' team.id %}" onsubmit="return confirm('Delete team {{ team.name }}?');">
+              <form method="post" action="{% url 'delete_team' team.id %}" onsubmit="return confirm('Delete team {{ team.name|escapejs }}?');">
                 {% csrf_token %}
                 <button type="submit" class="btn btn-danger btn-sm">Delete</button>
               </form>
@@ -87,7 +87,7 @@
           <p class="muted mb-2">Manager: <strong>{{ team.manager.profile.display_name }}</strong></p>
           <div class="flex-gap">
             <a href="{% url 'team_detail' team.id %}" class="btn btn-secondary btn-sm">View Team</a>
-            <form method="post" action="{% url 'leave_team' team.id %}" onsubmit="return confirm('Leave {{ team.name }}?');">
+            <form method="post" action="{% url 'leave_team' team.id %}" onsubmit="return confirm('Leave {{ team.name|escapejs }}?');">
               {% csrf_token %}
               <button type="submit" class="btn btn-danger btn-sm">Leave</button>
             </form>

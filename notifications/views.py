@@ -54,8 +54,12 @@ def dashboard_view(request):
 
     if profile.is_team_manager:
         managed_teams = Team.objects.filter(manager=request.user).order_by('-created_at')
-        selected_team_id = request.GET.get('team')
-        selected_team = managed_teams.filter(pk=selected_team_id).first() if selected_team_id else managed_teams.first()
+        selected_team_id = (request.GET.get('team') or '').strip()
+        selected_team = (
+            managed_teams.filter(pk=int(selected_team_id)).first()
+            if selected_team_id.isdigit()
+            else managed_teams.first()
+        ) or managed_teams.first()
 
         team_members_data = []
         counts = {'total': 0, 'available': 0, 'busy': 0, 'away': 0}
@@ -151,9 +155,11 @@ def notifications_list_view(request):
             Notification.objects.filter(user=request.user, is_read=False).update(is_read=True)
             messages.success(request, 'All notifications marked as read.')
         elif 'notif_id' in request.POST:
-            notif = get_object_or_404(Notification, pk=request.POST['notif_id'], user=request.user)
-            notif.is_read = True
-            notif.save()
+            raw_nid = (request.POST.get('notif_id') or '').strip()
+            if raw_nid.isdigit():
+                notif = get_object_or_404(Notification, pk=int(raw_nid), user=request.user)
+                notif.is_read = True
+                notif.save()
         return redirect('notifications_list')
 
     notifications_qs = Notification.objects.filter(user=request.user)[:50]

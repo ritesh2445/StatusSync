@@ -43,13 +43,18 @@ class StatusCreateForm(forms.Form):
         cleaned = super().clean()
         choice = cleaned.get('duration_choice')
         custom = cleaned.get('custom_minutes')
+        if not choice:
+            return cleaned
         if choice == 'custom':
             if not custom:
                 self.add_error('custom_minutes', 'Please enter a custom duration in minutes.')
             else:
                 cleaned['resolved_minutes'] = custom
         else:
-            cleaned['resolved_minutes'] = int(choice)
+            try:
+                cleaned['resolved_minutes'] = int(choice)
+            except (TypeError, ValueError):
+                self.add_error('duration_choice', 'Please select a valid duration.')
         return cleaned
 
 

@@ -27,8 +27,8 @@ def create_status_view(request):
     if request.method == 'POST':
         form = StatusCreateForm(request.POST)
         if form.is_valid():
-            team_id = request.POST.get('team_id')
-            team = user_teams.filter(pk=team_id).first() if team_id else None
+            team_id = (request.POST.get('team_id') or '').strip()
+            team = user_teams.filter(pk=int(team_id)).first() if team_id.isdigit() else None
             status_obj = set_user_status(
                 user=request.user,
                 category=form.cleaned_data['category'],

@@ -32,7 +32,7 @@
             <td>{{ t.message }}</td>
             <td>{{ t.default_duration_minutes }}m</td>
             <td>
-              <form method="post" action="{% url 'admin_delete_template' t.id %}" onsubmit="return confirm('Delete template {{ t.title }}?');">
+              <form method="post" action="{% url 'admin_delete_template' t.id %}" onsubmit="return confirm('Delete template {{ t.title|escapejs }}?');">
                 {% csrf_token %}
                 <button type="submit" class="btn btn-danger btn-sm">Delete</button>
               </form>
