@@ -83,8 +83,8 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
+    'config.blob_db.VercelBlobSQLiteMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
-    'accounts.middleware.ServerlessUserSyncMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
