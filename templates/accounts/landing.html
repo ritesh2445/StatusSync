@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% block title %}StatusSync — Real-Time Availability Sharing{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div>
+    <span class="hero-badge">⚡ Real-Time Team Availability</span>
+    <h1 class="hero-title">
+      Know when your team is <span class="hero-gradient">available, focused, or away.</span>
+    </h1>
+    <p class="hero-desc">
+      StatusSync helps teams communicate what they are working on and how long they will be unavailable—with automatic status expiry, shared dashboards, and a lightweight Chrome companion.
+    </p>
+    <div class="hero-actions">
+      {% if user.is_authenticated %}
+        <a href="{% url 'dashboard' %}" class="btn btn-primary">Go to Dashboard →</a>
+        <a href="{% url 'create_status' %}" class="btn btn-secondary">Update Status</a>
+      {% else %}
+        <a href="{% url 'register' %}" class="btn btn-primary">Create Account</a>
+        <a href="{% url 'login' %}" class="btn btn-secondary">Sign In</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Dashboard Preview Card -->
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Live Team Board Preview</div>
+        <div class="muted">MCA Project Team Alpha</div>
+      </div>
+      <span class="status-pill badge-success"><span class="status-dot dot-success"></span> Synced</span>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:0.75rem;">
+      <div class="member-card">
+        <div class="member-top">
+          <div class="flex-gap">
+            <div class="avatar-circle">A</div>
+            <div>
+              <strong>Aarav Patel</strong>
+              <div class="muted">Team Manager</div>
+            </div>
+          </div>
+          <span class="status-pill badge-primary"><span class="status-dot dot-primary"></span> In a Meeting</span>
+        </div>
+        <div class="muted">In a client sync until 3:00 PM · <strong style="color:var(--blue)">24m left</strong></div>
+      </div>
+
+      <div class="member-card">
+        <div class="member-top">
+          <div class="flex-gap">
+            <div class="avatar-circle">P</div>
+            <div>
+              <strong>Priya Nair</strong>
+              <div class="muted">Member</div>
+            </div>
+          </div>
+          <span class="status-pill badge-cyan"><span class="status-dot dot-cyan"></span> Deep Work</span>
+        </div>
+        <div class="muted">Building API module, back in 1 hour · <strong style="color:var(--blue)">48m left</strong></div>
+      </div>
+
+      <div class="member-card">
+        <div class="member-top">
+          <div class="flex-gap">
+            <div class="avatar-circle">R</div>
+            <div>
+              <strong>Rohan Verma</strong>
+              <div class="muted">Member</div>
+            </div>
+          </div>
+          <span class="status-pill badge-success"><span class="status-dot dot-success"></span> Available</span>
+        </div>
+        <div class="muted">Available for collaboration · <strong style="color:var(--success)">Open</strong></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="mt-3">
+  <div class="page-header">
+    <div>
+      <h2 class="page-title" style="font-size:1.5rem;">How StatusSync Works</h2>
+      <p class="page-subtitle">Simple three-step workflow to eliminate unnecessary interruptions.</p>
+    </div>
+  </div>
+  <div class="grid-3">
+    <div class="card">
+      <div class="status-pill badge-primary mb-2">Step 01</div>
+      <h3 class="card-title mb-2">Join or Create a Team</h3>
+      <p class="muted">Team Managers create teams and share a unique 8-character invitation code. Members join instantly using the code.</p>
+    </div>
+    <div class="card">
+      <div class="status-pill badge-cyan mb-2">Step 02</div>
+      <h3 class="card-title mb-2">Post Status & Duration</h3>
+      <p class="muted">Choose a category like Deep Work, In a Meeting, or Break, set a message, and pick a duration from 15 minutes to custom.</p>
+    </div>
+    <div class="card">
+      <div class="status-pill badge-success mb-2">Step 03</div>
+      <h3 class="card-title mb-2">Auto-Expiry & Sync</h3>
+      <p class="muted">When your timer ends, StatusSync automatically reverts your status to Available and notifies you before expiry.</p>
+    </div>
+  </div>
+</section>
+
+<section class="mt-3">
+  <div class="page-header">
+    <div>
+      <h2 class="page-title" style="font-size:1.5rem;">Key Functionalities</h2>
+      <p class="page-subtitle">Built for Members, Team Managers, and Administrators.</p>
+    </div>
+  </div>
+  <div class="grid-4">
+    <div class="stat-card">
+      <div class="stat-label">Role-Based Access</div>
+      <p class="muted mt-1">Dedicated workflows for Admin, Team Manager, and Member accounts.</p>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Auto Expiry</div>
+      <p class="muted mt-1">Timestamp-driven expiration reverts users to Available automatically.</p>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Smart Notifications</div>
+      <p class="muted mt-1">In-app and browser alerts before your status expires or when idle.</p>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Chrome Extension</div>
+      <p class="muted mt-1">Manifest V3 popup to check team availability and update status in one click.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

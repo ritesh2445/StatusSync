@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}Set Status — StatusSync{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Update Your Status</h1>
+    <p class="page-subtitle">Let your team know what you are doing and when you will be available again.</p>
+  </div>
+  <a href="{% url 'dashboard' %}" class="btn btn-secondary">← Dashboard</a>
+</div>
+
+<div class="grid-sidebar">
+  <div class="card">
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label" for="{{ form.category.id_for_label }}">Category</label>
+        {{ form.category }}
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="{{ form.message.id_for_label }}">Status Message</label>
+        {{ form.message }}
+        {% if form.message.errors %}<div class="form-error">{{ form.message.errors|striptags }}</div>{% endif %}
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="{{ form.duration_choice.id_for_label }}">Duration</label>
+        {{ form.duration_choice }}
+      </div>
+      <div class="form-group" id="customMinutesWrap" style="display:none;">
+        <label class="form-label" for="{{ form.custom_minutes.id_for_label }}">Custom Duration (Minutes)</label>
+        {{ form.custom_minutes }}
+        {% if form.custom_minutes.errors %}<div class="form-error">{{ form.custom_minutes.errors|striptags }}</div>{% endif %}
+      </div>
+      {% if user_teams %}
+        <div class="form-group">
+          <label class="form-label" for="id_team_id">Team Context (Optional)</label>
+          <select name="team_id" id="id_team_id" class="form-input">
+            <option value="">All My Teams</option>
+            {% for t in user_teams %}
+              <option value="{{ t.id }}">{{ t.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      {% endif %}
+      <button type="submit" class="btn btn-primary">Activate Status</button>
+    </form>
+  </div>
+
+  <div style="display:flex; flex-direction:column; gap:1.25rem;">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Current Availability</h2>
+      </div>
+      <span class="status-pill badge-{{ current_status.color_class }} mb-2">
+        <span class="status-dot dot-{{ current_status.color_class }}"></span> {{ current_status.category_label }}
+      </span>
+      <p>{{ current_status.message }}</p>
+      {% if not current_status.is_default_available %}
+        <p class="muted mt-1" data-countdown="{{ current_status.remaining_seconds }}">{{ current_status.remaining_display }} remaining</p>
+        <div class="flex-gap mt-2">
+          <a href="{% url 'edit_status' current_status.id %}" class="btn btn-secondary btn-sm">Edit</a>
+          <form method="post" action="{% url 'cancel_status' current_status.id %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger btn-sm">Cancel & Revert to Available</button>
+          </form>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Quick Templates</h2>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:0.55rem;">
+        {% for tmpl in templates_list %}
+          <button
+            type="button"
+            class="btn btn-secondary btn-sm"
+            style="justify-content:space-between;"
+            data-template-fill="1"
+            data-category="{{ tmpl.category }}"
+            data-message="{{ tmpl.message }}"
+            data-minutes="{{ tmpl.default_duration_minutes }}"
+          >
+            <span>{{ tmpl.title }}</span>
+            <span class="muted">{{ tmpl.default_duration_minutes }}m</span>
+          </button>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

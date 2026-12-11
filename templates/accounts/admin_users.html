@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}Manage Users — StatusSync{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">User Management</h1>
+    <p class="page-subtitle">View and manage Team Managers, Members, and Admin accounts.</p>
+  </div>
+</div>
+
+<div class="card mb-2">
+  <form method="get" class="flex-gap">
+    <input type="text" name="q" value="{{ query }}" class="form-input" style="max-width:280px;" placeholder="Search username, name, email..." />
+    <select name="role" class="form-input" style="max-width:200px;">
+      <option value="">All Roles</option>
+      {% for val, label in role_choices %}
+        <option value="{{ val }}" {% if role_filter == val %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-primary">Filter</button>
+    <a href="{% url 'admin_users' %}" class="btn btn-secondary">Reset</a>
+  </form>
+</div>
+
+<div class="card table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>User</th>
+        <th>Email</th>
+        <th>Role</th>
+        <th>Job Title</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in users_list %}
+        <tr>
+          <td>
+            <strong>{{ u.profile.display_name }}</strong>
+            <div class="muted">@{{ u.username }}</div>
+          </td>
+          <td>{{ u.email|default:"—" }}</td>
+          <td><span class="status-pill badge-primary">{{ u.profile.get_role_display }}</span></td>
+          <td>{{ u.profile.job_title|default:"—" }}</td>
+          <td>
+            {% if u.is_active %}
+              <span class="status-pill badge-success">Active</span>
+            {% else %}
+              <span class="status-pill badge-danger">Disabled</span>
+            {% endif %}
+          </td>
+          <td class="flex-gap">
+            <a href="{% url 'admin_edit_user' u.id %}" class="btn btn-secondary btn-sm">Edit</a>
+            {% if u != request.user %}
+              <form method="post" action="{% url 'admin_delete_user' u.id %}" onsubmit="return confirm('Remove account @{{ u.username }}?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="muted">No users found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "StatusSync Companion",
+  "version": "1.0.0",
+  "description": "Lightweight companion for StatusSync: view team availability, update your status, and receive expiry alerts.",
+  "permissions": [
+    "storage",
+    "notifications",
+    "alarms"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:8000/*",
+    "http://localhost:8000/*",
+    "https://*.vercel.app/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "StatusSync"
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
+}

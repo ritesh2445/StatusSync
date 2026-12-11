@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>StatusSync — MCA-I Project Report (Ritesh Martawar)</title>
+  <style>
+    @page {
+      size: 210mm 297mm;
+      margin: 0;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+      color: #000000;
+      font-family: 'Calibri', 'Segoe UI', Arial, sans-serif;
+      font-size: 11pt;
+      line-height: 1.54;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .serif { font-family: 'Times New Roman', Times, serif; }
+
+    /* Exact A4 page lock: guarantees ZERO page-number overflow */
+    .page {
+      width: 210mm;
+      height: 297mm;
+      padding: 16mm 19mm 20mm 19mm;
+      position: relative;
+      overflow: hidden;
+      page-break-after: always;
+      break-after: page;
+      background: #ffffff;
+    }
+    .page:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+
+    /* Bordered front pages (Cover & Certificate) matching official SIOM format */
+    .page-front { padding: 10mm; }
+    .border-frame {
+      width: 100%;
+      height: 100%;
+      border: 1.2pt solid #000000;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Cover Page exact layout */
+    .cover-inner {
+      width: 100%;
+      height: 100%;
+      padding: 16mm 14mm 14mm 14mm;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+    }
+    .cover-logo { width: 58mm; height: auto; display: block; margin: 4mm auto; }
+
+    /* Certificate Page exact overlay on authentic SIOM letterhead image2.jpeg */
+    .cert-bg {
+      position: absolute;
+      inset: 2mm;
+      width: calc(100% - 4mm);
+      height: calc(100% - 4mm);
+      object-fit: contain;
+      object-position: center;
+      z-index: 0;
+    }
+    .cert-overlay {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      padding: 62mm 20mm 44mm 20mm;
+      font-family: 'Times New Roman', Times, serif;
+      color: #000000;
+    }
+    .cert-date-top { text-align: right; font-size: 12pt; color: #2f5496; margin-bottom: 10mm; padding-right: 12mm; }
+    .cert-heading { text-align: center; font-size: 18pt; font-weight: bold; text-decoration: underline; letter-spacing: 0.5px; margin: 0 0 12mm 0; }
+    .cert-body { font-size: 12.5pt; line-height: 1.95; text-align: justify; margin: 0 0 28mm 0; }
+    .cert-sigs { display: flex; justify-content: space-between; padding: 0 6mm; margin-bottom: 24mm; font-size: 12pt; line-height: 1.6; }
+    .cert-meta { font-size: 11.5pt; line-height: 1.9; padding-left: 6mm; }
+
+    .center { text-align: center; }
+    .justify { text-align: justify; }
+    .bold { font-weight: bold; }
+    .underline { text-decoration: underline; }
+    .italic { font-style: italic; }
+
+    h1.chapter-title {
+      font-size: 15.5pt;
+      font-weight: bold;
+      color: #000000;
+      text-transform: uppercase;
+      margin: 0 0 10px 0;
+    }
+    h1.chapter-center { text-align: center; }
+    h2.sec-title {
+      font-size: 13pt;
+      font-weight: bold;
+      color: #365F91;
+      text-transform: uppercase;
+      margin: 12px 0 7px 0;
+    }
+    h2.sec-dark {
+      font-size: 12.5pt;
+      font-weight: bold;
+      color: #000000;
+      margin: 10px 0 7px 0;
+    }
+    h3.sub-head {
+      font-size: 11pt;
+      font-weight: bold;
+      color: #1e3a5f;
+      margin: 10px 0 4px 0;
+    }
+    p { margin: 0 0 8px 0; }
+    ul { margin: 4px 0 10px 22px; }
+    li { margin-bottom: 4.5px; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 11px 0;
+      font-size: 9.8pt;
+    }
+    th, td {
+      border: 1px solid #000000;
+      padding: 5px 7.5px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background-color: #D9E2F3; font-weight: bold; color: #000000; }
+    table.plain-head th { background-color: #ffffff; }
+
+    .diagram-box {
+      border: 1px solid #000000;
+      padding: 7px;
+      margin: 6px 0 4px 0;
+      background: #ffffff;
+      text-align: center;
+    }
+    .diagram-box svg { width: 100%; height: auto; display: block; margin: 0 auto; }
+    .shot-img {
+      width: 100%;
+      max-height: 106mm;
+      object-fit: contain;
+      border: 1px solid #64748b;
+      display: block;
+      margin: 6px auto 4px auto;
+    }
+    .fig-caption {
+      font-family: 'Times New Roman', Times, serif;
+      font-size: 10pt;
+      font-style: italic;
+      font-weight: bold;
+      text-align: center;
+      margin: 4px 0 9px 0;
+    }
+
+    pre.code-block {
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 8.6pt;
+      line-height: 1.38;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      padding: 8px 10px;
+      margin: 5px 0 10px 0;
+      white-space: pre-wrap;
+    }
+
+    .page-num {
+      position: absolute;
+      bottom: 9mm;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-family: 'Calibri', Arial, sans-serif;
+      font-size: 10.5pt;
+      color: #000000;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ==================== FRONT PAGE 1: COVER PAGE ==================== -->
+<section class="page page-front serif">
+  <div class="border-frame">
+    <div class="cover-inner">
+      <div>
+        <p class="bold" style="font-size:14pt; margin-bottom:10px;">A</p>
+        <p class="bold" style="font-size:15pt; margin-bottom:14px;">Project Report</p>
+        <p class="bold" style="font-size:14pt; margin-bottom:10px;">On</p>
+        <p class="bold" style="font-size:16.5pt; margin-bottom:16px;">StatusSync: Real-Time Status and Availability Sharing Platform</p>
+        <p class="bold" style="font-size:13.5pt; margin-bottom:10px;">Submitted by</p>
+        <p class="bold" style="font-size:15pt; margin-bottom:6px;">Ritesh Martawar</p>
+        <p class="bold" style="font-size:14pt; margin-bottom:12px;">Roll No.: 26341</p>
+        <p class="bold" style="font-size:14pt; margin-bottom:8px;">MCA–I</p>
+        <p class="bold" style="font-size:14pt; margin-bottom:14px;">SEM–I</p>
+        <p class="bold" style="font-size:13.5pt; margin-bottom:8px;">Under the guidance of</p>
+        <p class="bold" style="font-size:14.5pt; margin-bottom:14px;">Ms. Kumudini Manwar</p>
+        <p class="bold" style="font-size:13.5pt;">For the Academic Year 2026-27</p>
+      </div>
+
+      <img class="cover-logo" src="siom_assets/image1.png" alt="Sinhgad Institutes Official Logo" />
+
+      <div>
+        <p class="bold italic" style="font-size:13.5pt; margin-bottom:6px;">Sinhgad Technical Education Society’s</p>
+        <p class="bold" style="font-size:16.5pt; margin-bottom:8px;">Sinhgad Institute of Management</p>
+        <p class="bold" style="font-size:13.5pt; margin-bottom:8px;">Vadgaon Bk Pune 411041</p>
+        <p class="bold" style="font-size:13pt;">(Affiliated to SPPU Pune &amp; Approved by AICTE New Delhi)</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== FRONT PAGE 2: CERTIFICATE ==================== -->
+<section class="page page-front serif">
+  <div class="border-frame">
+    <img class="cert-bg" src="siom_assets/image2.jpeg" alt="SIOM-MCA Official Letterhead" />
+    <div class="cert-overlay">
+      <div class="cert-date-top">Date: 11<sup>th</sup> December 2026</div>
+      <h1 class="cert-heading">CERTIFICATE</h1>
+      <p class="cert-body">
+        This is to certify that Mr. Ritesh Martawar has successfully completed his project work entitled
+        <strong>“StatusSync: Real-Time Status and Availability Sharing Platform”</strong> in partial fulfillment of
+        MCA – I SEM – I Mini Project for the year 2026-2027. He has worked under our guidance and direction.
+      </p>
+      <div class="cert-sigs">
+        <div>
+          <div style="color:#2f5496;">Ms. Kumudini Manwar</div>
+          <div class="bold">Project Guide</div>
+        </div>
+        <div>
+          <div style="color:#2f5496;">Dr. Chandrani Singh</div>
+          <div class="bold">Director, SIOM-MCA</div>
+        </div>
+      </div>
+      <div class="cert-meta">
+        <div><strong>Date:</strong> 11<sup>th</sup> December 2026</div>
+        <div><strong>Place:</strong> Pune</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== FRONT PAGE 3: DECLARATION ==================== -->
+<section class="page serif">
+  <h1 class="center bold underline" style="font-size:16pt; margin: 14mm 0 14mm 0;">DECLARATION</h1>
+  <p class="justify" style="font-size:12pt; line-height:1.8;">
+    I certify that the work contained in this report is original and has been done by me under the guidance of my guide.
+  </p>
+  <ul style="font-size:12pt; line-height:1.8; margin-top:10px;">
+    <li>The work has not been submitted to any other Institute for any degree or diploma.</li>
+    <li>I have followed the guidelines provided by the Institute in preparing the report.</li>
+    <li>I have conformed to the norms and guidelines given in the Ethical Code of Conduct of the Institute.</li>
+    <li>Whenever I have used materials (data, theoretical analysis, figures, and text) from other sources, I have given due credit to them by citing them in the text of the report and giving their details in the references.</li>
+  </ul>
+
+  <p class="bold" style="margin-top: 26mm; margin-bottom: 12px; font-size:12pt;">Name and Signature of Project Team Members:</p>
+  <table class="plain-head" style="font-size:11.5pt;">
+    <thead>
+      <tr>
+        <th style="width:12%; text-align:center;">Sr. No.</th>
+        <th style="width:18%; text-align:center;">Roll No.</th>
+        <th style="width:42%; text-align:center;">Name of students</th>
+        <th style="width:28%; text-align:center;">Signature of students</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td style="text-align:center; padding:12px;"><strong>1</strong></td>
+        <td style="text-align:center; padding:12px;">26341</td>
+        <td style="text-align:center; padding:12px;">Ritesh Martawar</td>
+        <td style="padding:12px;"></td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ==================== FRONT PAGE 4: ACKNOWLEDGEMENT ==================== -->
+<section class="page serif">
+  <h1 class="center bold underline" style="font-size:16pt; margin: 14mm 0 14mm 0;">ACKNOWLEDGEMENT</h1>
+  <p class="justify" style="font-size:12pt; line-height:1.9;">
+    It is very difficult task to acknowledge all those who have been of tremendous help in this project. I would like to thank my respected guide <strong>Ms. Kumudini Manwar</strong> for providing me necessary facilities to complete my project and for their guidance and encouragement in completing my project successfully without which it wouldn’t be possible. I wish to convey my special thanks and immeasurable feelings of gratitude towards <strong>Dr. Chandrani Singh, Director, SIOM-MCA</strong>. I wish to convey my special thanks to all teaching and non-teaching staff members of <strong>Sinhgad Institute of Management, Pune</strong> for their support.
+  </p>
+
+  <div style="margin-top: 24mm; font-size:12pt; line-height:1.9;">
+    <p>Thank You</p>
+    <p>Yours Sincerely,</p>
+    <p class="bold">Ritesh Martawar</p>
+  </div>
+</section>
+
+<!-- ==================== FRONT PAGE 5: INDEX ==================== -->
+<section class="page serif">
+  <h1 class="center" style="font-size:16pt; font-weight:normal; margin: 0 0 8mm 0;">INDEX</h1>
+  <table class="plain-head" style="font-size:10.5pt;">
+    <thead>
+      <tr>
+        <th style="width:12%; text-align:center;">Sr. No.</th>
+        <th style="width:73%;">Chapter</th>
+        <th style="width:15%; text-align:center;">Page No.</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td class="center">1</td><td class="bold">CHAPTER 1: INTRODUCTION</td><td class="center">1</td></tr>
+      <tr><td class="center">1.1</td><td>Abstract</td><td class="center">1</td></tr>
+      <tr><td class="center">1.2</td><td>Existing System and Need for System</td><td class="center">2</td></tr>
+      <tr><td class="center">1.3</td><td>Scope of System</td><td class="center">3</td></tr>
+      <tr><td class="center">1.4</td><td>Operating Environment Hardware and Software</td><td class="center">4</td></tr>
+      <tr><td class="center">1.5</td><td>Brief Description of Technology Used</td><td class="center">5</td></tr>
+      <tr><td class="center">2</td><td class="bold">CHAPTER 2: PROPOSED SYSTEM</td><td class="center">6</td></tr>
+      <tr><td class="center">2.1</td><td>Feasibility Study</td><td class="center">7</td></tr>
+      <tr><td class="center">2.2</td><td>Objectives of the proposed system</td><td class="center">8</td></tr>
+      <tr><td class="center">2.3</td><td>Users of the system</td><td class="center">8</td></tr>
+      <tr><td class="center">3</td><td class="bold">CHAPTER 3: ANALYSIS AND DESIGN</td><td class="center">9</td></tr>
+      <tr><td class="center">3.1</td><td>Entity Relationship Diagram (ERD)</td><td class="center">9</td></tr>
+      <tr><td class="center">3.2</td><td>Class Diagram</td><td class="center">11</td></tr>
+      <tr><td class="center">3.3</td><td>Use Case Diagrams</td><td class="center">12</td></tr>
+      <tr><td class="center">3.4</td><td>Activity Diagram</td><td class="center">13</td></tr>
+      <tr><td class="center">3.5</td><td>Sequence Diagram</td><td class="center">14</td></tr>
+      <tr><td class="center">3.6</td><td>Component Diagram</td><td class="center">15</td></tr>
+      <tr><td class="center">3.7</td><td>Module and Hierarchy Diagram</td><td class="center">16</td></tr>
+      <tr><td class="center">3.8</td><td>Table Design</td><td class="center">17</td></tr>
+      <tr><td class="center">3.9</td><td>Data Dictionary</td><td class="center">18</td></tr>
+      <tr><td class="center">3.10</td><td>Sample Input and Output Screens (Screens must have valid data. All reports must have at-least 5 valid records.)</td><td class="center">19</td></tr>
+      <tr><td class="center">4</td><td class="bold">CHAPTER 4: CODING Sample code</td><td class="center">24</td></tr>
+      <tr><td class="center">5</td><td class="bold">CHAPTER 5: LIMITATIONS OF SYSTEM</td><td class="center">26</td></tr>
+      <tr><td class="center">6</td><td class="bold">CHAPTER 6: PROPOSED ENHANCEMENTS</td><td class="center">27</td></tr>
+      <tr><td class="center">7</td><td class="bold">CHAPTER 7: CONCLUSION</td><td class="center">28</td></tr>
+      <tr><td class="center">8</td><td class="bold">CHAPTER 8: BIBLIOGRAPHY</td><td class="center">29</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ==================== PAGE 1: CHAPTER 1 & 1.1 ABSTRACT ==================== -->
+<section class="page">
+  <h1 class="chapter-title chapter-center">CHAPTER 1: INTRODUCTION</h1>
+  <h2 class="center bold" style="font-size:13pt; margin-bottom:12px;">1.1 ABSTRACT</h2>
+  <p class="justify">
+    In contemporary academic project groups, remote engineering teams, and independent study environments, unplanned interruptions represent one of the primary barriers to deep concentration. Individuals routinely pause their workflow to answer messages such as <em>"Are you free right now?"</em> or <em>"When will you be available for a quick call?"</em>. Even when messaging platforms offer manual status indicators, users frequently forget to reset those statuses after a meeting or focus block finishes, leaving collaborators with stale and misleading availability cues.
+  </p>
+  <p class="justify">
+    <strong>StatusSync</strong> is a full-stack real-time status and availability-sharing web application complemented by a lightweight Google Chrome Manifest V3 browser extension. The platform enables individuals and team members to publish concise, time-bound availability updates across eight structured categories—<strong>Available</strong>, <strong>Busy</strong>, <strong>In a Meeting</strong>, <strong>Deep Work</strong>, <strong>On Break</strong>, <strong>Away</strong>, <strong>Working Remotely</strong>, and <strong>Custom</strong>—along with preset durations (15 minutes, 30 minutes, 1 hour, 2 hours) or a custom duration in minutes. Once a status reaches its timezone-aware expiry timestamp, StatusSync automatically deactivates the record and reverts the user’s displayed availability to <strong>Available</strong> without requiring manual intervention.
+  </p>
+  <p class="justify">
+    The system implements strict backend role-based access control supporting three account roles: <strong>Member (Individual)</strong>, <strong>Team Manager</strong>, and <strong>Administrator</strong>. Individuals can use StatusSync entirely on their own to track focus sessions, manage personal status history, and receive expiry or idle reminders, while teams can organize using cryptographically generated 8-character invitation codes and monitor consolidated availability boards that refresh automatically through lightweight JavaScript polling.
+  </p>
+  <p class="justify">
+    StatusSync is engineered using <strong>HTML5, CSS3, and Vanilla JavaScript</strong> on the frontend, <strong>Python 3.12 and Django 5.1</strong> with <strong>WhiteNoise</strong> on the backend, and <strong>SQLite 3</strong> for relational persistence. All core workflows—including authentication, role isolation, automatic expiry, notifications, management commands, and token-authenticated Chrome extension APIs—are verified through automated Django unit tests, delivering a clean, practical, and deployment-ready MCA-I mini project.
+  </p>
+  <p class="center" style="margin-top:14px;">
+    <strong>Keywords:</strong> StatusSync, Availability Sharing, Automatic Status Expiry, Django 5.1, Python, SQLite, Role-Based Access Control, Real-Time Polling, Chrome Manifest V3 Extension.
+  </p>
+  <div class="page-num">1</div>
+</section>
+
+<!-- ==================== PAGE 2: 1.2 EXISTING SYSTEM ==================== -->
+<section class="page">
+  <h2 class="sec-dark center">1.2 EXISTING SYSTEM AND NEED FOR SYSTEM</h2>
+  <p class="justify">
+    In traditional academic and workplace setups, team members and individuals coordinate availability through unstructured communication channels such as instant messengers, email threads, or verbal check-ins. While general-purpose chat applications sometimes provide basic presence dots (Online, Away, Busy), they are rarely time-bound and do not clearly convey <em>what</em> a person is doing or <em>when</em> they will next be reachable.
+  </p>
+  <p class="justify">
+    This creates two recurring operational problems: first, people interrupt colleagues during deep work or meetings just to check availability; second, manually set statuses become stale when users forget to clear them after finishing an activity. For MCA students working on collaborative assignments or individuals structuring focused study blocks, there is a clear need for a lightweight, dedicated availability tool that automates expiration and integrates smoothly into the web browser.
+  </p>
+
+  <h3 class="sub-head">Comparison: Traditional Availability Tracking vs. StatusSync</h3>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:24%;">Aspect</th>
+        <th style="width:38%;">Existing / Manual Approach</th>
+        <th style="width:38%;">Proposed StatusSync Platform</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Status Freshness</td><td>Manual status stays stale if user forgets to clear it.</td><td>Automatic timestamp-based expiry reverts status to Available.</td></tr>
+      <tr><td>Context Clarity</td><td>Generic "Busy" dot gives no reason or return time.</td><td>Displays category, custom message, and live countdown timer.</td></tr>
+      <tr><td>Team Visibility</td><td>Requires pinging individuals one by one in chat.</td><td>Centralized, live-polling dashboard shows everyone at a glance.</td></tr>
+      <tr><td>Speed of Updates</td><td>Requires opening full chat apps and editing profiles.</td><td>1-click dashboard presets and Chrome toolbar extension popup.</td></tr>
+      <tr><td>Reminder Alerts</td><td>No built-in alert before a focus block ends.</td><td>Configurable expiry warnings and idle reminders (in-app &amp; browser).</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub-head">Key Reasons for Developing StatusSync</h3>
+  <ul>
+    <li><strong>Minimizing Context Switching:</strong> Transparent availability prevents unnecessary chat pings during coding, study sessions, or meetings.</li>
+    <li><strong>Guaranteed Accuracy via Auto-Expiry:</strong> Server-side Django timezone evaluation guarantees expired statuses never linger as active.</li>
+    <li><strong>Individual &amp; Team Flexibility:</strong> Works equally well for a solo user managing personal focus sessions or a Team Manager tracking group availability.</li>
+    <li><strong>Zero Infrastructure Overhead:</strong> Runs cleanly on Python, Django, and SQLite without requiring paid SaaS subscriptions, Redis, or heavy enterprise servers.</li>
+  </ul>
+  <div class="page-num">2</div>
+</section>
+
+<!-- ==================== PAGE 3: 1.3 SCOPE ==================== -->
+<section class="page">
+  <h2 class="sec-dark">1.3 SCOPE OF THE SYSTEM</h2>
+  <p class="justify">
+    The scope of <strong>StatusSync</strong> covers the complete lifecycle of personal and team availability management—from account registration and role enforcement to real-time dashboard synchronization and browser-extension access. The system is deliberately engineered to remain focused, maintainable, and fully aligned with the MCA-I Semester-I mini-project curriculum.
+  </p>
+
+  <h3 class="sub-head">Functional Scope (Five Integrated Modules)</h3>
+  <ul>
+    <li><strong>Module 1 — User Profile &amp; Authentication (<code>accounts</code>):</strong> Supports user registration with role selection, login via username or email, secure PBKDF2 password hashing, session management, password reset workflow, profile editing, per-user Chrome extension API token generation/regeneration, personal notification preferences, and Admin user oversight.</li>
+    <li><strong>Module 2 — Team &amp; Group Management (<code>teams</code>):</strong> Enables Team Managers and Admins to create teams with automatically generated unique 8-character alphanumeric invitation codes, regenerate codes, edit or delete teams, and remove members. Members can join teams via invite code, view teammate availability, and leave teams freely. Strict team-level authorization prevents unauthorized access to private teams.</li>
+    <li><strong>Module 3 — Status Update Management (<code>statuses</code>):</strong> Provides status creation across 8 categories (<em>Available, Busy, In a Meeting, Deep Work, On Break, Away, Working Remotely, Custom</em>) with preset or custom durations, editing and cancellation of active statuses, personal and team status history, automatic expiry (both on-demand and via <code>python manage.py expire_statuses</code>), Admin moderation, and Admin-managed quick templates.</li>
+    <li><strong>Module 4 — Dashboards &amp; Notification System (<code>notifications</code>):</strong> Delivers distinct dashboards tailored to Members, Team Managers, and Administrators, backed by live AJAX polling (<code>/api/dashboard-poll/</code>), expiry warnings, idle reminders, deduplicated notification history, per-user <code>NotificationPreference</code>, and Admin-controlled <code>NotificationSettings</code>.</li>
+    <li><strong>Module 5 — Chrome Browser Extension (<code>extension</code>):</strong> Implements a Manifest V3 Chrome extension featuring token login, current status with live countdown, quick status form, Admin-managed templates, compact teammate availability list, role-specific usage guidance, and Chrome alarm-driven expiry notifications.</li>
+  </ul>
+
+  <h3 class="sub-head">Non-Functional &amp; Quality Scope</h3>
+  <ul>
+    <li><strong>Security:</strong> CSRF protection on web forms, Django ORM SQL-injection safety, backend <code>@role_required</code> enforcement, and environment-variable configuration (<code>.env.example</code>).</li>
+    <li><strong>Usability &amp; Responsiveness:</strong> Clean, minimalist light interface accessible across desktop, laptop, tablet, and mobile viewports.</li>
+    <li><strong>Deployment &amp; Testing:</strong> Static asset serving via WhiteNoise (<code>collectstatic</code>) and automated test coverage across all modules via <code>python manage.py test</code>.</li>
+  </ul>
+  <div class="page-num">3</div>
+</section>
+
+<!-- ==================== PAGE 4: 1.4 OPERATING ENVIRONMENT (EXACT SIOM FORMAT) ==================== -->
+<section class="page serif">
+  <h2 class="center bold" style="font-size:13.5pt; margin: 4mm 0 8mm 0;">1.4 Operating Environment Hardware and Software:</h2>
+
+  <p class="bold" style="font-size:12pt; margin-bottom:6px;">Server-side requirement</p>
+  <table class="plain-head" style="font-size:11pt; margin-bottom:10mm;">
+    <thead>
+      <tr>
+        <th style="width:52%;">Software Requirement</th>
+        <th style="width:48%;">Hardware Requirement</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Operating System: Windows 10 / 11</td><td>Processor: Intel Core i3 or above</td></tr>
+      <tr><td>Front End: HTML5, CSS3, Vanilla JavaScript</td><td>RAM: 4GB or above</td></tr>
+      <tr><td>Back End: Python 3.12, Django 5.1, WhiteNoise</td><td>HDD: 512 GB or above</td></tr>
+      <tr><td>Database: SQLite 3</td><td></td></tr>
+    </tbody>
+  </table>
+
+  <p class="bold" style="font-size:12pt; margin-bottom:6px;">Client-side requirement</p>
+  <table class="plain-head" style="font-size:11pt; margin-bottom:10mm;">
+    <thead>
+      <tr>
+        <th style="width:52%;">Software Requirement</th>
+        <th style="width:48%;">Hardware Requirement</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Operating System: Windows 10 / 11</td><td>Processor: Intel Core i3 or above</td></tr>
+      <tr><td>Web Browser: Google Chrome (Manifest V3), Mozilla Firefox</td><td>RAM: 2GB or above</td></tr>
+      <tr><td></td><td>HDD: 512 GB or above</td></tr>
+    </tbody>
+  </table>
+
+  <p class="bold" style="font-size:11.5pt; margin-bottom:6px;">Runtime &amp; Deployment Notes</p>
+  <p class="justify" style="font-size:11pt; line-height:1.7;">
+    StatusSync is designed to run effortlessly on any standard Windows 10/11 computer with Python 3.12 installed. During development and academic demonstration, the Django application runs locally at <code>http://127.0.0.1:8000/</code> using <code>python manage.py runserver</code> and stores all records inside a single portable SQLite file (<code>db.sqlite3</code>). For production-style deployment, static CSS and JavaScript assets are collected and compressed via <strong>WhiteNoise</strong> (<code>CompressedManifestStaticFilesStorage</code>), and sensitive settings (<code>DJANGO_SECRET_KEY</code>, <code>DJANGO_DEBUG</code>, <code>DJANGO_ALLOWED_HOSTS</code>, email backend) are externalized through environment variables documented in <code>.env.example</code>. The companion Chrome extension loads directly in Google Chrome Developer Mode from the project’s <code>extension/</code> directory.
+  </p>
+  <div class="page-num">4</div>
+</section>
+
+<!-- ==================== PAGE 5: 1.5 TECHNOLOGY USED ==================== -->
+<section class="page">
+  <h2 class="sec-dark">1.5 BRIEF DESCRIPTION OF TECHNOLOGY USED</h2>
+  <p class="justify">
+    StatusSync adheres strictly to a lightweight, open-source technology stack chosen for clarity, reliability, and rapid development. Each technology plays a well-defined role within the Model-View-Template (MVT) architecture and companion browser extension:
+  </p>
+  <ul>
+    <li><strong>HTML5 &amp; Django Templates:</strong> Provides semantic page structure with reusable template inheritance (<code>base.html</code>), accessible forms, CSRF tokens, and clean data tables.</li>
+    <li><strong>CSS3:</strong> Delivers a crisp, minimalist light interface (<code>#FFFFFF</code> background, <code>#F8FAFC</code> surfaces, clean <code>#E2E8F0</code> borders, high-contrast status pills) using CSS custom properties, Flexbox, and CSS Grid for full responsiveness.</li>
+    <li><strong>Vanilla JavaScript (ES6+):</strong> Powers live 1-second countdown timers, lightweight AJAX polling (<code>fetch</code> against <code>/api/dashboard-poll/</code>), Web Notifications API alerts, and Chrome Extension popup interactions without external JS frameworks.</li>
+    <li><strong>Python 3.12 &amp; Django 5.1:</strong> Implements URL routing, authentication, password reset, custom <code>@role_required</code> RBAC decorators, Django ORM queries, timezone-aware datetime calculations, management commands (<code>seed_demo</code>, <code>expire_statuses</code>), and JSON API views.</li>
+    <li><strong>SQLite 3 &amp; WhiteNoise:</strong> SQLite provides zero-configuration relational persistence with Django migrations, while WhiteNoise enables self-contained static file serving for deployment.</li>
+    <li><strong>Google Chrome Manifest V3:</strong> Uses <code>chrome.storage.local</code> for token persistence, <code>chrome.alarms</code> for background expiry scheduling, and <code>chrome.notifications</code> for desktop alerts.</li>
+  </ul>
+
+  <table>
+    <thead>
+      <tr><th style="width:28%;">Technology</th><th style="width:22%;">Layer</th><th>Purpose in StatusSync</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>HTML5</td><td>Frontend</td><td>Semantic page structure, forms, and Django template inheritance</td></tr>
+      <tr><td>CSS3</td><td>Frontend</td><td>Minimalist light styling, responsive grids, status badges</td></tr>
+      <tr><td>Vanilla JavaScript</td><td>Frontend</td><td>Live countdowns, dashboard polling, Web Notifications, extension popup</td></tr>
+      <tr><td>Python 3.12</td><td>Backend</td><td>Core business logic, expiry services, management commands</td></tr>
+      <tr><td>Django 5.1</td><td>Backend</td><td>MVT framework, Auth, CSRF, ORM, migrations, JSON APIs</td></tr>
+      <tr><td>SQLite 3</td><td>Database</td><td>Normalized relational data storage (<code>db.sqlite3</code>)</td></tr>
+      <tr><td>WhiteNoise</td><td>Deployment</td><td>Compressed static asset serving (<code>collectstatic</code>)</td></tr>
+      <tr><td>Chrome Manifest V3</td><td>Extension</td><td>Toolbar companion popup &amp; background expiry notification worker</td></tr>
+      <tr><td>Visual Studio Code</td><td>Tooling</td><td>Primary IDE for coding, testing, and debugging</td></tr>
+    </tbody>
+  </table>
+  <div class="page-num">5</div>
+</section>
+
+<!-- ==================== PAGE 6: CHAPTER 2 PROPOSED SYSTEM ==================== -->
+<section class="page">
+  <h1 class="chapter-title">CHAPTER 2: PROPOSED SYSTEM</h1>
+  <p class="justify">
+    The proposed <strong>StatusSync</strong> system replaces informal availability check-ins with a structured, automated, and real-time availability-sharing platform. It is architected as a modular Django web application paired with a Chrome Manifest V3 browser extension, both communicating with the same SQLite relational database so every status change stays synchronized across devices and tabs.
+  </p>
+
+  <h3 class="sub-head">System Workflow Overview</h3>
+  <p class="justify">
+    When a user registers on StatusSync, they select their role (Member/Individual, Team Manager, or Administrator), and the backend automatically provisions both a <code>UserProfile</code> (including a unique cryptographic <code>api_token</code> for the Chrome extension) and a default <code>NotificationPreference</code> record. Upon signing in, users are routed directly to their role-specific dashboard.
+  </p>
+  <p class="justify">
+    To share availability, a user clicks a 1-click preset chip on the dashboard (such as <em>Deep Work · 1h</em> or <em>Meeting · 30m</em>) or opens the <strong>Set Status</strong> page to configure a custom message, category, optional team scope, and duration. The service layer (<code>statuses/services.py</code>) deactivates any prior active status for that user and stores the new <code>StatusUpdate</code> with a timezone-aware <code>expires_at</code> timestamp.
+  </p>
+  <p class="justify">
+    As time progresses, the frontend displays a live countdown timer while lightweight JavaScript polling refreshes teammate statuses and notifications at the Administrator-configured interval (default 15 seconds). When the remaining time enters the expiry warning window (default 5 minutes), StatusSync generates a deduplicated expiry alert. Once the expiry timestamp passes, <code>expire_overdue_statuses()</code> automatically sets <code>is_active = False</code> and reverts the user’s status to <strong>Available</strong>.
+  </p>
+
+  <h3 class="sub-head">Key Features of the Proposed System</h3>
+  <ul>
+    <li><strong>Individual-First Personal Dashboard:</strong> Displays current state, 1-click presets, today’s update count, total logged statuses, recent personal history, and quick templates—requiring zero team setup to use immediately.</li>
+    <li><strong>Consolidated Team Visibility:</strong> Team Managers can create teams, share 8-character invite codes, monitor member counts by availability category, and review team status history.</li>
+    <li><strong>Administrative Control Center:</strong> Administrators monitor real database statistics, search and edit users, moderate inappropriate statuses, curate quick templates, and tune notification/extension settings.</li>
+    <li><strong>Seamless Browser Extension:</strong> Users can update or cancel statuses, trigger Admin templates, view teammate availability, and receive Chrome desktop expiry alerts directly from the browser toolbar.</li>
+  </ul>
+  <div class="page-num">6</div>
+</section>
+
+<!-- ==================== PAGE 7: 2.1 FEASIBILITY STUDY ==================== -->
+<section class="page">
+  <h2 class="sec-dark">2.1 FEASIBILITY STUDY</h2>
+  <p class="justify">
+    Before finalizing the architecture of StatusSync, a multi-dimensional feasibility study was conducted to confirm that the system is technically practical, economically viable, operationally intuitive, and realistically deliverable within an MCA-I semester timeline.
+  </p>
+
+  <table>
+    <thead>
+      <tr><th style="width:24%;">Feasibility Type</th><th>Detailed Analysis &amp; Justification</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Technical Feasibility</strong></td>
+        <td>StatusSync uses Python 3.12, Django 5.1, SQLite 3, HTML5/CSS3/Vanilla JS, and Chrome Manifest V3. Django’s built-in authentication, ORM, CSRF middleware, and timezone utilities eliminate complex boilerplate. Timestamp-based expiry combined with lightweight HTTP polling achieves real-time behavior without needing Redis, Celery, or WebSocket infrastructure.</td>
+      </tr>
+      <tr>
+        <td><strong>Economic Feasibility</strong></td>
+        <td>Every component in the stack—Python, Django, SQLite, WhiteNoise, Visual Studio Code, and Google Chrome—is 100% free and open-source. There are zero paid API subscriptions, cloud hosting mandates, or third-party licensing costs, making total development cost effectively zero.</td>
+      </tr>
+      <tr>
+        <td><strong>Operational Feasibility</strong></td>
+        <td>The interface follows a clean, minimalist light design with clear visual hierarchy, 1-click status presets, self-explanatory navigation, and an integrated Help &amp; Documentation page. Both technical and non-technical users can adopt StatusSync in under a minute.</td>
+      </tr>
+      <tr>
+        <td><strong>Schedule Feasibility</strong></td>
+        <td>Organizing the codebase into five cohesive modules (<code>accounts</code>, <code>teams</code>, <code>statuses</code>, <code>notifications</code>, <code>extension</code>) allowed incremental development, database migration verification, automated unit testing, and complete documentation within the semester schedule.</td>
+      </tr>
+      <tr>
+        <td><strong>Legal &amp; Ethical Feasibility</strong></td>
+        <td>All source code, templates, and diagrams were authored originally for this academic project using open-source frameworks under permissive licenses (BSD/MIT). Passwords are stored strictly as salted PBKDF2 hashes, and no sensitive user data is exposed across unauthorized teams.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub-head">Feasibility Conclusion</h3>
+  <p class="justify">
+    Based on all five evaluation dimensions, StatusSync is highly feasible. It achieves real-world utility—automatic status expiration, role-based dashboards, and Chrome extension integration—while maintaining a clean, low-overhead engineering footprint well suited to academic evaluation and local or cloud deployment.
+  </p>
+  <div class="page-num">7</div>
+</section>
+
+<!-- ==================== PAGE 8: 2.2 OBJECTIVES & 2.3 USERS ==================== -->
+<section class="page">
+  <h2 class="sec-dark">2.2 OBJECTIVES OF THE PROPOSED SYSTEM</h2>
+  <p class="justify">
+    The primary objective of StatusSync is to eliminate unnecessary interruptions and make real-time availability transparent for both individuals and collaborative teams. Specific project objectives include:
+  </p>
+  <ul>
+    <li>To design and build a clean, responsive web application for real-time status and availability sharing using HTML5, CSS3, Vanilla JavaScript, Python, Django, and SQLite.</li>
+    <li>To implement secure authentication including registration, username/email login, logout, password reset, and profile management.</li>
+    <li>To enforce strict backend role-based access control (RBAC) across Administrator, Team Manager, and Member roles.</li>
+    <li>To support time-bound status creation across 8 categories with automatic timestamp-based expiry that reverts availability to <strong>Available</strong>.</li>
+    <li>To enable simple team organization via unique 8-character invitation codes while isolating private team data between managers.</li>
+    <li>To provide live dashboard synchronization through lightweight AJAX polling and customizable expiry/idle notifications.</li>
+    <li>To build a Manifest V3 Google Chrome extension sharing the same Django backend and SQLite database via secure token authentication.</li>
+    <li>To verify all workflows with automated Django unit tests and prepare complete MCA-I academic documentation.</li>
+  </ul>
+
+  <h2 class="sec-title">2.3 USERS OF THE SYSTEM</h2>
+  <p class="justify">
+    Every authenticated user is assigned a role in <code>UserProfile</code>, enforced server-side via custom <code>@role_required</code> decorators so restricted pages cannot be accessed by manually entering URLs.
+  </p>
+  <table>
+    <thead>
+      <tr><th style="width:24%;">User Role</th><th>Key Responsibilities &amp; Permissions</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Member (Individual)</strong></td>
+        <td>Creates, edits, and cancels personal statuses; uses 1-click presets and quick templates; views personal telemetry and status history; configures personal <code>NotificationPreference</code>; optionally joins or leaves teams using invite codes; uses the Chrome extension.</td>
+      </tr>
+      <tr>
+        <td><strong>Team Manager</strong></td>
+        <td>Performs all Member status actions; creates and edits teams; generates/regenerates unique 8-character invite codes; views consolidated team availability counts; removes team members; reviews team members’ status history. Isolated from other managers’ private teams.</td>
+      </tr>
+      <tr>
+        <td><strong>Administrator</strong></td>
+        <td>Views real-time platform statistics (users, members, managers, teams, active statuses); searches, edits, deactivates, or removes accounts; oversees all teams; moderates and deletes inappropriate status updates; manages global <code>StatusTemplate</code>s and <code>NotificationSettings</code>.</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="page-num">8</div>
+</section>
+
+<!-- ==================== PAGE 9: CHAPTER 3 & 3.1 ERD ==================== -->
+<section class="page">
+  <h1 class="chapter-title">CHAPTER 3: ANALYSIS AND DESIGN</h1>
+  <p class="justify">
+    System analysis defines the functional requirements, data entities, and permission boundaries of StatusSync, while system design translates those requirements into a normalized SQLite schema, modular Django apps, and clean user workflows. The architecture separates concerns into three layers: Presentation (Django HTML templates, CSS3, Vanilla JS, Chrome Extension), Application (Django views, forms, decorators, services), and Data (SQLite managed via Django ORM and migrations).
+  </p>
+
+  <h2 class="sec-title">3.1 ENTITY RELATIONSHIP DIAGRAM (ERD)</h2>
+  <p class="justify">
+    The ERD below illustrates the nine relational entities stored in <code>db.sqlite3</code> and their primary/foreign key relationships.
+  </p>
+  <div class="diagram-box">
+    <svg viewBox="0 0 780 390">
+      <rect x="20" y="20" width="175" height="95" rx="5" fill="#fff" stroke="#000" stroke-width="1.4"/>
+      <rect x="20" y="20" width="175" height="24" fill="#D9E2F3" stroke="#000"/><text x="107" y="36" text-anchor="middle" font-size="11" font-weight="bold">User (Django Auth)</text>
+      <text x="30" y="58" font-size="10">PK id</text><text x="30" y="73" font-size="10">username, email</text><text x="30" y="88" font-size="10">password, is_active</text>
+
+      <rect x="285" y="20" width="190" height="95" rx="5" fill="#fff" stroke="#000" stroke-width="1.4"/>
+      <rect x="285" y="20" width="190" height="24" fill="#D9E2F3" stroke="#000"/><text x="380" y="36" text-anchor="middle" font-size="11" font-weight="bold">UserProfile</text>
+      <text x="295" y="58" font-size="10">FK user_id (1:1)</text><text x="295" y="73" font-size="10">role, job_title, bio</text><text x="295" y="88" font-size="10">api_token (UNIQUE)</text>
+
+      <rect x="555" y="20" width="205" height="95" rx="5" fill="#fff" stroke="#000" stroke-width="1.4"/>
+      <rect x="555" y="20" width="205" height="24" fill="#D9E2F3" stroke="#000"/><text x="657" y="36" text-anchor="middle" font-size="11" font-weight="bold">NotificationPreference</text>
+      <text x="565" y="58" font-size="10">FK user_id (1:1)</text><text x="565" y="73" font-size="10">enable_expiry_alerts</text><text x="565" y="88" font-size="10">enable_idle_reminders</text>
+
+      <rect x="20" y="155" width="175" height="100" rx="5" fill="#fff" stroke="#000" stroke-width="1.4"/>
+      <rect x="20" y="155" width="175" height="24" fill="#D9E2F3" stroke="#000"/><text x="107" y="171" text-anchor="middle" font-size="11" font-weight="bold">Team</text>
+      <text x="30" y="193" font-size="10">PK id, name, description</text><text x="30" y="208" font-size="10">invite_code (UNIQUE)</text><text x="30" y="223" font-size="10">FK manager_id</text>
+
+      <rect x="285" y="155" width="190" height="90" rx="5" fill="#fff" stroke="#000" stroke-width="1.4"/>
+      <rect x="285" y="155" width="190" height="24" fill="#D9E2F3" stroke="#000"/><text x="380" y="171" text-anchor="middle" font-size="11" font-weight="bold">TeamMembership</text>
+      <text x="295" y="193" font-size="10">FK team_id, FK user_id</text><text x="295" y="208" font-size="10">UNIQUE(team_id, user_id)</text><text x="295" y="223" font-size="10">joined_at</text>
+
+      <rect x="555" y="155" width="205" height="105" rx="5" fill="#fff" stroke="#000" stroke-width="1.4"/>
+      <rect x="555" y="155" width="205" height="24" fill="#D9E2F3" stroke="#000"/><text x="657" y="171" text-anchor="middle" font-size="11" font-weight="bold">StatusUpdate</text>
+      <text x="565" y="193" font-size="10">FK user_id, FK team_id</text><text x="565" y="208" font-size="10">category, message</text><text x="565" y="223" font-size="10">created_at, expires_at</text><text x="565" y="238" font-size="10">is_active (BOOLEAN)</text>
+
+      <rect x="20" y="295" width="220" height="80" rx="5" fill="#fff" stroke="#000" stroke-width="1.4"/>
+      <rect x="20" y="295" width="220" height="24" fill="#D9E2F3" stroke="#000"/><text x="130" y="311" text-anchor="middle" font-size="11" font-weight="bold">Notification</text>
+      <text x="30" y="333" font-size="10">FK user_id, message</text><text x="30" y="348" font-size="10">notification_type, is_read</text>
+
+      <rect x="285" y="295" width="220" height="80" rx="5" fill="#fff" stroke="#000" stroke-width="1.4"/>
+      <rect x="285" y="295" width="220" height="24" fill="#D9E2F3" stroke="#000"/><text x="395" y="311" text-anchor="middle" font-size="11" font-weight="bold">StatusTemplate</text>
+      <text x="295" y="333" font-size="10">title, category, message</text><text x="295" y="348" font-size="10">default_duration_minutes</text>
+
+      <rect x="550" y="295" width="210" height="80" rx="5" fill="#fff" stroke="#000" stroke-width="1.4"/>
+      <rect x="550" y="295" width="210" height="24" fill="#D9E2F3" stroke="#000"/><text x="655" y="311" text-anchor="middle" font-size="11" font-weight="bold">NotificationSettings</text>
+      <text x="560" y="333" font-size="10">expiring_warning_minutes</text><text x="560" y="348" font-size="10">polling_interval_seconds</text>
+
+      <line x1="195" y1="68" x2="285" y2="68" stroke="#000" stroke-width="1.3"/>
+      <line x1="107" y1="115" x2="107" y2="155" stroke="#000" stroke-width="1.3"/>
+      <line x1="195" y1="200" x2="285" y2="200" stroke="#000" stroke-width="1.3"/>
+      <line x1="475" y1="200" x2="555" y2="200" stroke="#000" stroke-width="1.3"/>
+    </svg>
+  </div>
+  <div class="fig-caption">Figure 3.1: Entity Relationship Diagram (ERD) of StatusSync</div>
+  <div class="page-num">9</div>
+</section>
+
+<!-- ==================== PAGE 10: ERD SUMMARY & CARDINALITIES ==================== -->
+<section class="page">
+  <h2 class="sec-dark">Entity Overview &amp; Relationship Summary</h2>
+  <p class="justify">
+    The database schema is normalized to Third Normal Form (3NF) to prevent data duplication while keeping queries fast on SQLite. Referential integrity is enforced using explicit Django <code>on_delete</code> policies (<code>CASCADE</code> for owned child records and <code>SET_NULL</code> where historical statuses should survive a team deletion).
+  </p>
+  <table>
+    <thead>
+      <tr><th style="width:26%;">Entity</th><th>Important Attributes</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>User</td><td>id (PK), username, email, password, first_name, last_name, is_active</td></tr>
+      <tr><td>UserProfile</td><td>id (PK), user_id (FK, 1:1), role, job_title, bio, api_token (UNIQUE)</td></tr>
+      <tr><td>Team</td><td>id (PK), name, description, invite_code (UNIQUE), manager_id (FK), created_at</td></tr>
+      <tr><td>TeamMembership</td><td>id (PK), team_id (FK), user_id (FK), joined_at — UNIQUE(team_id, user_id)</td></tr>
+      <tr><td>StatusUpdate</td><td>id (PK), user_id (FK), team_id (FK, nullable), category, message, expires_at, is_active</td></tr>
+      <tr><td>StatusTemplate</td><td>id (PK), title, category, message, default_duration_minutes, is_active, created_by_id</td></tr>
+      <tr><td>Notification</td><td>id (PK), user_id (FK), message, notification_type, is_read, created_at</td></tr>
+      <tr><td>NotificationSettings</td><td>id (PK), expiring_warning_minutes, enable_expiry_alerts, polling_interval_seconds, extension_enabled</td></tr>
+      <tr><td>NotificationPreference</td><td>id (PK), user_id (FK, 1:1), enable_expiry_alerts, enable_idle_reminders, enable_browser_notifications</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub-head">Key Cardinality Rules</h3>
+  <ul>
+    <li><strong>User &harr; UserProfile (1:1):</strong> Every user has exactly one profile storing their role and Chrome extension token.</li>
+    <li><strong>User &harr; NotificationPreference (1:1):</strong> Every user maintains personal alert toggle settings.</li>
+    <li><strong>User &rarr; Team (1:M):</strong> A Team Manager can create and manage multiple teams, while each team has one primary manager.</li>
+    <li><strong>Team &harr; User via TeamMembership (M:N):</strong> A user can join multiple teams and a team can contain many members, with a composite unique constraint preventing duplicate memberships.</li>
+    <li><strong>User &rarr; StatusUpdate (1:M):</strong> A user can log many historical status updates over time, with at most one active record at any moment.</li>
+    <li><strong>User &rarr; Notification (1:M):</strong> Each user receives timestamped expiry warnings, idle reminders, and system notifications.</li>
+  </ul>
+  <div class="page-num">10</div>
+</section>
+
+<!-- ==================== PAGE 11: 3.2 CLASS DIAGRAM ==================== -->
+<section class="page">
+  <h2 class="sec-title">3.2 CLASS DIAGRAM</h2>
+  <p class="justify">
+    The class diagram illustrates the primary Django ORM model classes, their encapsulated attributes, and domain methods implemented across the StatusSync backend.
+  </p>
+  <div class="diagram-box">
+    <svg viewBox="0 0 780 330">
+      <rect x="20" y="15" width="220" height="140" fill="#fff" stroke="#000" stroke-width="1.3"/>
+      <line x1="20" y1="43" x2="240" y2="43" stroke="#000"/><line x1="20" y1="103" x2="240" y2="103" stroke="#000"/>
+      <text x="130" y="33" text-anchor="middle" font-weight="bold" font-size="12">UserProfile</text>
+      <text x="30" y="61" font-size="10">- role: str</text><text x="30" y="76" font-size="10">- job_title: str</text><text x="30" y="91" font-size="10">- api_token: str</text>
+      <text x="30" y="121" font-size="10">+ display_name(): str</text><text x="30" y="137" font-size="10">+ is_admin / is_team_manager</text>
+
+      <rect x="280" y="15" width="220" height="140" fill="#fff" stroke="#000" stroke-width="1.3"/>
+      <line x1="280" y1="43" x2="500" y2="43" stroke="#000"/><line x1="280" y1="103" x2="500" y2="103" stroke="#000"/>
+      <text x="390" y="33" text-anchor="middle" font-weight="bold" font-size="12">StatusUpdate</text>
+      <text x="290" y="61" font-size="10">- category: str</text><text x="290" y="76" font-size="10">- message: str</text><text x="290" y="91" font-size="10">- expires_at: datetime</text>
+      <text x="290" y="121" font-size="10">+ remaining_seconds(): int</text><text x="290" y="137" font-size="10">+ is_expired(): bool</text>
+
+      <rect x="540" y="15" width="220" height="140" fill="#fff" stroke="#000" stroke-width="1.3"/>
+      <line x1="540" y1="43" x2="760" y2="43" stroke="#000"/><line x1="540" y1="103" x2="760" y2="103" stroke="#000"/>
+      <text x="650" y="33" text-anchor="middle" font-weight="bold" font-size="12">Team</text>
+      <text x="550" y="61" font-size="10">- name: str</text><text x="550" y="76" font-size="10">- invite_code: str</text><text x="550" y="91" font-size="10">- manager: User</text>
+      <text x="550" y="121" font-size="10">+ member_count(): int</text><text x="550" y="137" font-size="10">+ save(): auto invite_code</text>
+
+      <rect x="140" y="190" width="220" height="125" fill="#fff" stroke="#000" stroke-width="1.3"/>
+      <line x1="140" y1="218" x2="360" y2="218" stroke="#000"/><line x1="140" y1="273" x2="360" y2="273" stroke="#000"/>
+      <text x="250" y="208" text-anchor="middle" font-weight="bold" font-size="12">Notification</text>
+      <text x="150" y="236" font-size="10">- message: str</text><text x="150" y="251" font-size="10">- notification_type: str</text><text x="150" y="266" font-size="10">- is_read: bool</text>
+      <text x="150" y="293" font-size="10">+ check_and_create_notifications()</text>
+
+      <rect x="420" y="190" width="220" height="125" fill="#fff" stroke="#000" stroke-width="1.3"/>
+      <line x1="420" y1="218" x2="640" y2="218" stroke="#000"/><line x1="420" y1="273" x2="640" y2="273" stroke="#000"/>
+      <text x="530" y="208" text-anchor="middle" font-weight="bold" font-size="12">StatusTemplate</text>
+      <text x="430" y="236" font-size="10">- title, category, message</text><text x="430" y="251" font-size="10">- default_duration_minutes</text><text x="430" y="266" font-size="10">- is_active: bool</text>
+      <text x="430" y="293" font-size="10">+ ensure_default_templates()</text>
+
+      <line x1="240" y1="85" x2="280" y2="85" stroke="#000" stroke-width="1.3"/>
+      <line x1="500" y1="85" x2="540" y2="85" stroke="#000" stroke-width="1.3"/>
+    </svg>
+  </div>
+  <div class="fig-caption">Figure 3.2: Class Diagram of StatusSync</div>
+
+  <table>
+    <thead><tr><th>Class</th><th>Attributes</th><th>Primary Responsibilities</th></tr></thead>
+    <tbody>
+      <tr><td>UserProfile</td><td>role, job_title, bio, api_token</td><td>Stores user role, profile metadata, and generates Chrome extension API tokens</td></tr>
+      <tr><td>StatusUpdate</td><td>category, message, expires_at, is_active</td><td>Tracks time-bound availability, computes remaining seconds, and checks expiry</td></tr>
+      <tr><td>Team</td><td>name, description, invite_code, manager</td><td>Groups users, auto-generates unique 8-character invite codes, counts members</td></tr>
+      <tr><td>Notification</td><td>message, notification_type, is_read</td><td>Persists expiry warnings, idle reminders, and system messages per user</td></tr>
+      <tr><td>StatusTemplate</td><td>title, category, message, default_duration_minutes</td><td>Provides Admin-curated reusable quick presets for web app and extension</td></tr>
+    </tbody>
+  </table>
+  <div class="page-num">11</div>
+</section>
+
+<!-- ==================== PAGE 12: 3.3 USE CASE DIAGRAM ==================== -->
+<section class="page">
+  <h2 class="sec-title">3.3 USE CASE DIAGRAM</h2>
+  <p class="justify">
+    The use case diagram defines the functional boundary of StatusSync and maps each actor—Member (Individual), Team Manager, and Administrator—to their permitted actions.
+  </p>
+  <div class="diagram-box">
+    <svg viewBox="0 0 780 330">
+      <rect x="175" y="12" width="430" height="306" rx="8" fill="#fff" stroke="#365F91" stroke-width="1.8"/>
+      <text x="390" y="33" text-anchor="middle" font-size="12" font-weight="bold" fill="#365F91">STATUSSYNC SYSTEM BOUNDARY</text>
+
+      <text x="70" y="100" text-anchor="middle" font-size="12" font-weight="bold">Member</text>
+      <text x="70" y="235" text-anchor="middle" font-size="12" font-weight="bold">Team Manager</text>
+      <text x="700" y="170" text-anchor="middle" font-size="12" font-weight="bold">Administrator</text>
+
+      <ellipse cx="390" cy="64" rx="150" ry="17" fill="#D9E2F3" stroke="#365F91"/><text x="390" y="68" text-anchor="middle" font-size="11">Register / Login / Reset Password</text>
+      <ellipse cx="390" cy="108" rx="150" ry="17" fill="#D9E2F3" stroke="#365F91"/><text x="390" y="112" text-anchor="middle" font-size="11">Create / Edit / Cancel Status</text>
+      <ellipse cx="390" cy="152" rx="150" ry="17" fill="#D9E2F3" stroke="#365F91"/><text x="390" y="156" text-anchor="middle" font-size="11">Use Chrome Extension Companion</text>
+      <ellipse cx="390" cy="196" rx="150" ry="17" fill="#D9E2F3" stroke="#365F91"/><text x="390" y="200" text-anchor="middle" font-size="11">Join / Leave Team via Invite Code</text>
+      <ellipse cx="390" cy="240" rx="150" ry="17" fill="#e0f2fe" stroke="#0284c7"/><text x="390" y="244" text-anchor="middle" font-size="11">Create Team &amp; View Team Availability</text>
+      <ellipse cx="390" cy="284" rx="150" ry="17" fill="#ede9fe" stroke="#6d28d9"/><text x="390" y="288" text-anchor="middle" font-size="11">Manage Users, Moderation &amp; Settings</text>
+
+      <line x1="115" y1="95" x2="240" y2="64" stroke="#000"/>
+      <line x1="115" y1="95" x2="240" y2="108" stroke="#000"/>
+      <line x1="115" y1="95" x2="240" y2="152" stroke="#000"/>
+      <line x1="115" y1="95" x2="240" y2="196" stroke="#000"/>
+      <line x1="125" y1="230" x2="240" y2="108" stroke="#000"/>
+      <line x1="125" y1="230" x2="240" y2="240" stroke="#000"/>
+      <line x1="645" y1="165" x2="540" y2="284" stroke="#000"/>
+      <line x1="645" y1="165" x2="540" y2="64" stroke="#000"/>
+    </svg>
+  </div>
+  <div class="fig-caption">Figure 3.3: Use Case Diagram</div>
+
+  <table>
+    <thead><tr><th>Actor</th><th>Use Case</th><th>Expected System Outcome</th></tr></thead>
+    <tbody>
+      <tr><td>Member / User</td><td>Register &amp; Sign In</td><td>Creates User + UserProfile + API token and opens personal dashboard</td></tr>
+      <tr><td>Member / User</td><td>Set / Edit / Cancel Status</td><td>Publishes time-bound status or immediately reverts to Available</td></tr>
+      <tr><td>Member / User</td><td>Join / Leave Team</td><td>Validates 8-character invite code and updates TeamMembership</td></tr>
+      <tr><td>Member / User</td><td>Chrome Extension Sync</td><td>Authenticates via X-API-Token and updates status from toolbar</td></tr>
+      <tr><td>Team Manager</td><td>Create &amp; Manage Team</td><td>Generates unique invite code, displays team counts, removes members</td></tr>
+      <tr><td>Administrator</td><td>Platform Governance</td><td>Manages users, moderates statuses, configures templates &amp; settings</td></tr>
+    </tbody>
+  </table>
+  <div class="page-num">12</div>
+</section>
+
+<!-- ==================== PAGE 13: 3.4 ACTIVITY DIAGRAM ==================== -->
+<section class="page">
+  <h2 class="sec-title">3.4 ACTIVITY DIAGRAM</h2>
+  <p class="justify">
+    The activity diagram models the complete lifecycle of a status update—from user submission to automated expiration and notification handling.
+  </p>
+  <div class="diagram-box">
+    <svg viewBox="0 0 780 170">
+      <circle cx="35" cy="85" r="11" fill="#000"/>
+      <rect x="70" y="63" width="135" height="44" rx="6" fill="#D9E2F3" stroke="#000"/><text x="137" y="89" text-anchor="middle" font-size="11">Submit Status Form</text>
+      <rect x="235" y="63" width="145" height="44" rx="6" fill="#D9E2F3" stroke="#000"/><text x="307" y="89" text-anchor="middle" font-size="11">Save Active Status</text>
+      <polygon points="445,50 495,85 445,120 395,85" fill="#fff" stroke="#000"/><text x="445" y="89" text-anchor="middle" font-size="10">Expired?</text>
+      <rect x="525" y="63" width="180" height="44" rx="6" fill="#dcfce7" stroke="#000"/><text x="615" y="89" text-anchor="middle" font-size="11">Auto-Revert to Available</text>
+      <circle cx="745" cy="85" r="11" fill="none" stroke="#000" stroke-width="2"/><circle cx="745" cy="85" r="6" fill="#000"/>
+
+      <line x1="46" y1="85" x2="70" y2="85" stroke="#000" stroke-width="1.3"/>
+      <line x1="205" y1="85" x2="235" y2="85" stroke="#000" stroke-width="1.3"/>
+      <line x1="380" y1="85" x2="395" y2="85" stroke="#000" stroke-width="1.3"/>
+      <line x1="495" y1="85" x2="525" y2="85" stroke="#000" stroke-width="1.3"/>
+      <line x1="705" y1="85" x2="734" y2="85" stroke="#000" stroke-width="1.3"/>
+    </svg>
+  </div>
+  <div class="fig-caption">Figure 3.4: Activity Diagram – Status Lifecycle</div>
+
+  <h3 class="sub-head">Step-by-Step Activity Flow</h3>
+  <ul>
+    <li>The authenticated user opens their dashboard, Set Status page, or Chrome extension popup.</li>
+    <li>The user selects a category, enters a status message, and picks a preset or custom duration (1–1440 minutes).</li>
+    <li>Django validates form fields and CSRF/API token credentials before invoking <code>set_user_status()</code>.</li>
+    <li>Any previously active status for that user is marked <code>is_active = False</code> to maintain a single source of truth.</li>
+    <li>The new <code>StatusUpdate</code> record is stored in SQLite with <code>expires_at = timezone.now() + timedelta(minutes)</code>.</li>
+    <li>On each dashboard view, polling cycle (<code>/api/dashboard-poll/</code>), or <code>expire_statuses</code> execution, StatusSync checks whether <code>expires_at &lt;= timezone.now()</code>.</li>
+    <li>If remaining time enters the warning window and the user’s preferences allow it, a deduplicated expiry alert is generated.</li>
+    <li>Once expired (or cancelled by the user), <code>is_active</code> becomes <code>False</code> and the user automatically appears as <strong>Available</strong>.</li>
+  </ul>
+
+  <table>
+    <thead><tr><th>Decision Point</th><th>Yes Path</th><th>No Path</th></tr></thead>
+    <tbody>
+      <tr><td>Form / Token Valid?</td><td>Deactivate old status and save new StatusUpdate.</td><td>Return validation error or HTTP 401 Unauthorized.</td></tr>
+      <tr><td>Current time &ge; expires_at?</td><td>Mark status inactive and revert user to Available.</td><td>Keep status active and update live countdown.</td></tr>
+      <tr><td>Within warning window?</td><td>Create expiry notification (if not recently sent).</td><td>Continue normal polling cycle without alerting.</td></tr>
+    </tbody>
+  </table>
+  <div class="page-num">13</div>
+</section>
+
+<!-- ==================== PAGE 14: 3.5 SEQUENCE DIAGRAM ==================== -->
+<section class="page">
+  <h2 class="sec-title">3.5 SEQUENCE DIAGRAM</h2>
+  <p class="justify">
+    The sequence diagram details the exact message passing order across the User, Browser/Extension client, Django View/API layer, and SQLite database during a status update and live synchronization cycle.
+  </p>
+  <div class="diagram-box">
+    <svg viewBox="0 0 780 235">
+      <rect x="35" y="15" width="110" height="28" fill="#D9E2F3" stroke="#000"/><text x="90" y="33" text-anchor="middle" font-size="11" font-weight="bold">User</text>
+      <rect x="215" y="15" width="135" height="28" fill="#D9E2F3" stroke="#000"/><text x="282" y="33" text-anchor="middle" font-size="11" font-weight="bold">Web / Extension</text>
+      <rect x="420" y="15" width="130" height="28" fill="#D9E2F3" stroke="#000"/><text x="485" y="33" text-anchor="middle" font-size="11" font-weight="bold">Django View</text>
+      <rect x="620" y="15" width="110" height="28" fill="#D9E2F3" stroke="#000"/><text x="675" y="33" text-anchor="middle" font-size="11" font-weight="bold">SQLite DB</text>
+
+      <line x1="90" y1="43" x2="90" y2="220" stroke="#666" stroke-dasharray="4"/>
+      <line x1="282" y1="43" x2="282" y2="220" stroke="#666" stroke-dasharray="4"/>
+      <line x1="485" y1="43" x2="485" y2="220" stroke="#666" stroke-dasharray="4"/>
+      <line x1="675" y1="43" x2="675" y2="220" stroke="#666" stroke-dasharray="4"/>
+
+      <line x1="90" y1="75" x2="282" y2="75" stroke="#000" stroke-width="1.3"/><text x="186" y="69" text-anchor="middle" font-size="10">1. Select Status &amp; Duration</text>
+      <line x1="282" y1="108" x2="485" y2="108" stroke="#000" stroke-width="1.3"/><text x="383" y="102" text-anchor="middle" font-size="10">2. POST /statuses/create/ or /api/ext/status/</text>
+      <line x1="485" y1="141" x2="675" y2="141" stroke="#000" stroke-width="1.3"/><text x="580" y="135" text-anchor="middle" font-size="10">3. Deactivate old &amp; insert StatusUpdate</text>
+      <line x1="485" y1="174" x2="282" y2="174" stroke="#000" stroke-dasharray="4" stroke-width="1.3"/><text x="383" y="168" text-anchor="middle" font-size="10">4. Return updated status &amp; remaining time</text>
+      <line x1="282" y1="205" x2="90" y2="205" stroke="#000" stroke-dasharray="4" stroke-width="1.3"/><text x="186" y="199" text-anchor="middle" font-size="10">5. Render countdown &amp; schedule alarm</text>
+    </svg>
+  </div>
+  <div class="fig-caption">Figure 3.5: Sequence Diagram – Status Update Operation</div>
+
+  <table>
+    <thead><tr><th style="width:9%;">Step</th><th style="width:24%;">Participant</th><th>Action &amp; Technical Detail</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>User</td><td>Clicks a 1-click preset or submits category, message, and duration.</td></tr>
+      <tr><td>2</td><td>Web / Extension</td><td>Sends POST request with Django CSRF token (web) or <code>X-API-Token</code> header (extension).</td></tr>
+      <tr><td>3</td><td>Django View</td><td>Authenticates user, validates category/duration bounds (1–1440m), and calls <code>set_user_status()</code>.</td></tr>
+      <tr><td>4</td><td>SQLite DB</td><td>Marks prior active status inactive and inserts the new <code>StatusUpdate</code> row atomically.</td></tr>
+      <tr><td>5</td><td>Django View</td><td>Redirects to dashboard (web) or returns structured JSON with remaining seconds (extension).</td></tr>
+      <tr><td>6</td><td>Web / Extension</td><td>Starts client-side 1-second countdown and schedules Chrome <code>statusExpiringSoon</code> alarm.</td></tr>
+      <tr><td>7</td><td>Teammate Dashboards</td><td>Lightweight polling fetches updated status within the configured refresh interval.</td></tr>
+    </tbody>
+  </table>
+  <div class="page-num">14</div>
+</section>
+
+<!-- ==================== PAGE 15: 3.6 COMPONENT DIAGRAM ==================== -->
+<section class="page">
+  <h2 class="sec-title">3.6 COMPONENT DIAGRAM</h2>
+  <p class="justify">
+    The component diagram depicts the major software subsystems of StatusSync and their communication interfaces across the browser client, Django application tier, and SQLite data tier.
+  </p>
+  <div class="diagram-box">
+    <svg viewBox="0 0 780 220">
+      <rect x="25" y="45" width="185" height="120" fill="#fff" stroke="#000" stroke-width="1.4"/>
+      <text x="117" y="72" text-anchor="middle" font-weight="bold" font-size="12">FRONTEND</text>
+      <text x="117" y="96" text-anchor="middle" font-size="10">Django HTML5 Templates</text>
+      <text x="117" y="114" text-anchor="middle" font-size="10">Minimalist CSS3 &amp; JS</text>
+      <text x="117" y="132" text-anchor="middle" font-size="10">Chrome Extension (MV3)</text>
+      <text x="117" y="150" text-anchor="middle" font-size="10">Web Notifications API</text>
+
+      <rect x="285" y="25" width="210" height="160" fill="#D9E2F3" stroke="#000" stroke-width="1.4"/>
+      <text x="390" y="52" text-anchor="middle" font-weight="bold" font-size="12">DJANGO BACKEND</text>
+      <text x="390" y="76" text-anchor="middle" font-size="10">accounts · teams</text>
+      <text x="390" y="94" text-anchor="middle" font-size="10">statuses · notifications</text>
+      <text x="390" y="112" text-anchor="middle" font-size="10">RBAC &amp; Expiry Services</text>
+      <text x="390" y="130" text-anchor="middle" font-size="10">Polling &amp; Extension APIs</text>
+      <text x="390" y="148" text-anchor="middle" font-size="10">WhiteNoise Static Files</text>
+
+      <rect x="570" y="45" width="185" height="120" fill="#fff" stroke="#000" stroke-width="1.4"/>
+      <text x="662" y="82" text-anchor="middle" font-weight="bold" font-size="12">DATABASE</text>
+      <text x="662" y="106" text-anchor="middle" font-size="10">SQLite 3 (db.sqlite3)</text>
+      <text x="662" y="124" text-anchor="middle" font-size="10">Django ORM &amp; Migrations</text>
+      <text x="662" y="142" text-anchor="middle" font-size="10">Normalized 9-Table Schema</text>
+
+      <line x1="210" y1="105" x2="285" y2="105" stroke="#000" stroke-width="1.5"/>
+      <line x1="495" y1="105" x2="570" y2="105" stroke="#000" stroke-width="1.5"/>
+    </svg>
+  </div>
+  <div class="fig-caption">Figure 3.6: Component Diagram</div>
+
+  <table>
+    <thead><tr><th>Component</th><th>Main Responsibility</th><th>Connected To</th></tr></thead>
+    <tbody>
+      <tr><td>Django HTML5 Templates</td><td>Render pages, forms, dashboards, and role-specific controls</td><td>Django Views</td></tr>
+      <tr><td>CSS3 &amp; Vanilla JS</td><td>Style minimalist dark UI, run live countdowns and AJAX polling</td><td>HTML5 Templates &amp; Polling API</td></tr>
+      <tr><td>Chrome Extension (MV3)</td><td>Toolbar popup, quick template actions, background expiry alarms</td><td>Django Extension JSON APIs</td></tr>
+      <tr><td>Django Application Tier</td><td>Authentication, RBAC, expiry engine, notifications, WhiteNoise</td><td>Frontend, Extension &amp; SQLite</td></tr>
+      <tr><td>SQLite Database</td><td>Persist users, profiles, teams, statuses, templates, notifications</td><td>Django ORM</td></tr>
+    </tbody>
+  </table>
+  <div class="page-num">15</div>
+</section>
+
+<!-- ==================== PAGE 16: 3.7 MODULE HIERARCHY ==================== -->
+<section class="page">
+  <h2 class="sec-title">3.7 MODULE AND HIERARCHY DIAGRAM</h2>
+  <p class="justify">
+    StatusSync is decomposed into five focused modules corresponding directly to the five functional pillars in the project synopsis, ensuring high cohesion and low coupling across the codebase.
+  </p>
+  <div class="diagram-box">
+    <svg viewBox="0 0 780 205">
+      <rect x="275" y="16" width="230" height="34" fill="#D9E2F3" stroke="#000" stroke-width="1.4"/>
+      <text x="390" y="38" text-anchor="middle" font-weight="bold" font-size="12">STATUSSYNC PLATFORM</text>
+
+      <rect x="20" y="108" width="130" height="44" fill="#fff" stroke="#000"/><text x="85" y="134" text-anchor="middle" font-size="11" font-weight="bold">accounts</text>
+      <rect x="170" y="108" width="130" height="44" fill="#fff" stroke="#000"/><text x="235" y="134" text-anchor="middle" font-size="11" font-weight="bold">teams</text>
+      <rect x="325" y="108" width="130" height="44" fill="#fff" stroke="#000"/><text x="390" y="134" text-anchor="middle" font-size="11" font-weight="bold">statuses</text>
+      <rect x="480" y="108" width="130" height="44" fill="#fff" stroke="#000"/><text x="545" y="134" text-anchor="middle" font-size="11" font-weight="bold">notifications</text>
+      <rect x="630" y="108" width="130" height="44" fill="#fff" stroke="#000"/><text x="695" y="134" text-anchor="middle" font-size="11" font-weight="bold">extension</text>
+
+      <line x1="390" y1="50" x2="85" y2="108" stroke="#000"/>
+      <line x1="390" y1="50" x2="235" y2="108" stroke="#000"/>
+      <line x1="390" y1="50" x2="390" y2="108" stroke="#000"/>
+      <line x1="390" y1="50" x2="545" y2="108" stroke="#000"/>
+      <line x1="390" y1="50" x2="695" y2="108" stroke="#000"/>
+    </svg>
+  </div>
+  <div class="fig-caption">Figure 3.7: Module and Hierarchy Diagram</div>
+
+  <table>
+    <thead><tr><th style="width:18%;">Module</th><th style="width:26%;">Key Files</th><th>Core Responsibilities</th></tr></thead>
+    <tbody>
+      <tr><td><strong>accounts</strong></td><td>models.py, views.py, decorators.py, forms.py</td><td>Registration, login, logout, password reset, roles, profile &amp; token management, account settings, help docs, Admin user management.</td></tr>
+      <tr><td><strong>teams</strong></td><td>models.py, views.py, forms.py</td><td>Team creation, 8-char invite code generation, join/leave workflows, member removal, team isolation, Admin team management.</td></tr>
+      <tr><td><strong>statuses</strong></td><td>models.py, services.py, views.py, tests.py</td><td>Status CRUD across 8 categories, automatic timestamp expiry, <code>expire_statuses</code> command, history, Admin templates &amp; moderation.</td></tr>
+      <tr><td><strong>notifications</strong></td><td>models.py, services.py, views.py, api_views.py</td><td>Member/Manager/Admin dashboards, live polling API, expiry/idle notifications, per-user preferences, Admin settings, Extension APIs.</td></tr>
+      <tr><td><strong>extension</strong></td><td>manifest.json, popup.html/css/js, background.js</td><td>Manifest V3 Chrome toolbar companion for status updates, Admin templates, teammate availability, guidance, and expiry alarms.</td></tr>
+    </tbody>
+  </table>
+  <div class="page-num">16</div>
+</section>
+
+<!-- ==================== PAGE 17: 3.8 TABLE DESIGN ==================== -->
+<section class="page">
+  <h2 class="sec-title">3.8 TABLE DESIGN</h2>
+  <p class="justify">
+    The table below summarizes the physical database schema generated in SQLite (<code>db.sqlite3</code>) through Django migrations across all application models.
+  </p>
+  <table style="font-size:9.3pt;">
+    <thead><tr><th style="width:22%;">Table</th><th style="width:22%;">Field</th><th style="width:20%;">Data Type / Key</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td>auth_user</td><td>id, username, email</td><td>INTEGER PK / VARCHAR</td><td>Django built-in user authentication &amp; PBKDF2 password hash</td></tr>
+      <tr><td>UserProfile</td><td>user_id</td><td>INTEGER FK (UNIQUE)</td><td>One-to-one link to Django auth_user</td></tr>
+      <tr><td>UserProfile</td><td>role, job_title, bio</td><td>VARCHAR / TEXT</td><td>User role (admin, team_manager, member) &amp; profile details</td></tr>
+      <tr><td>UserProfile</td><td>api_token</td><td>VARCHAR(64) UNIQUE</td><td>Hex token authenticating Chrome extension requests</td></tr>
+      <tr><td>Team</td><td>id, name, description</td><td>INTEGER PK / VARCHAR</td><td>Team identifier, name, and description</td></tr>
+      <tr><td>Team</td><td>invite_code</td><td>VARCHAR(12) UNIQUE</td><td>Auto-generated 8-character uppercase team join code</td></tr>
+      <tr><td>Team</td><td>manager_id</td><td>INTEGER FK</td><td>References the Team Manager who owns the team</td></tr>
+      <tr><td>TeamMembership</td><td>team_id, user_id</td><td>INTEGER FK (UNIQUE)</td><td>Composite unique membership linking user to team</td></tr>
+      <tr><td>StatusUpdate</td><td>user_id, team_id</td><td>INTEGER FK</td><td>Author of status and optional team context (nullable)</td></tr>
+      <tr><td>StatusUpdate</td><td>category, message</td><td>VARCHAR(20 / 200)</td><td>Selected status category and custom message</td></tr>
+      <tr><td>StatusUpdate</td><td>created_at, expires_at</td><td>DATETIME (TZ-aware)</td><td>Creation and automatic expiration timestamps</td></tr>
+      <tr><td>StatusUpdate</td><td>is_active</td><td>BOOLEAN (Default True)</td><td>Indicates whether status is currently live</td></tr>
+      <tr><td>StatusTemplate</td><td>title, category, message</td><td>VARCHAR</td><td>Admin-managed quick preset for web app &amp; extension</td></tr>
+      <tr><td>StatusTemplate</td><td>default_duration_minutes</td><td>INTEGER UNSIGNED</td><td>Default timer duration in minutes for template</td></tr>
+      <tr><td>Notification</td><td>user_id, message, is_read</td><td>FK / VARCHAR / BOOL</td><td>Alert recipient, text, type, and read/unread flag</td></tr>
+      <tr><td>NotificationSettings</td><td>expiring_warning_minutes</td><td>INTEGER UNSIGNED</td><td>Global expiry warning threshold &amp; polling interval</td></tr>
+      <tr><td>NotificationPreference</td><td>user_id, enable_*</td><td>FK UNIQUE / BOOLEAN</td><td>Per-user toggles for expiry, idle, and browser alerts</td></tr>
+    </tbody>
+  </table>
+  <div class="page-num">17</div>
+</section>
+
+<!-- ==================== PAGE 18: 3.9 DATA DICTIONARY ==================== -->
+<section class="page">
+  <h2 class="sec-title">3.9 DATA DICTIONARY</h2>
+  <p class="justify">
+    The data dictionary documents the semantic meaning and usage of every key field stored across the StatusSync relational database.
+  </p>
+  <table style="font-size:9.4pt;">
+    <thead><tr><th style="width:30%;">Field Name</th><th>Meaning &amp; Usage in StatusSync</th></tr></thead>
+    <tbody>
+      <tr><td><code>user_id</code></td><td>Foreign key referencing the unique primary key of a registered account in <code>auth_user</code>.</td></tr>
+      <tr><td><code>username</code> / <code>email</code></td><td>Unique account credentials accepted interchangeably during sign-in on web and Chrome extension.</td></tr>
+      <tr><td><code>role</code></td><td>Access-control role assigned to the user: <code>admin</code>, <code>team_manager</code>, or <code>member</code>.</td></tr>
+      <tr><td><code>job_title</code> / <code>bio</code></td><td>Optional profile metadata displayed on user profiles and team member directories.</td></tr>
+      <tr><td><code>api_token</code></td><td>48-character hex secret auto-generated per user for stateless Chrome extension API authentication.</td></tr>
+      <tr><td><code>invite_code</code></td><td>Unique 8-character uppercase alphanumeric code automatically generated for each team.</td></tr>
+      <tr><td><code>manager_id</code></td><td>Foreign key identifying the Team Manager authorized to manage a specific team.</td></tr>
+      <tr><td><code>category</code></td><td>Status classification: Available, Busy, In a Meeting, Deep Work, On Break, Away, Working Remotely, or Custom.</td></tr>
+      <tr><td><code>message</code></td><td>Short user-authored description explaining the current task or availability note (up to 200 chars).</td></tr>
+      <tr><td><code>created_at</code></td><td>Server-generated timezone-aware timestamp recording when a record was created.</td></tr>
+      <tr><td><code>expires_at</code></td><td>Timezone-aware timestamp marking when an active status automatically expires to Available.</td></tr>
+      <tr><td><code>is_active</code></td><td>Boolean state flag set to <code>True</code> while a status is active and <code>False</code> upon expiry or cancellation.</td></tr>
+      <tr><td><code>default_duration_minutes</code></td><td>Default duration (minutes) applied when a user clicks an Admin-managed <code>StatusTemplate</code>.</td></tr>
+      <tr><td><code>notification_type</code></td><td>Classifies alerts into <code>expiring_soon</code>, <code>no_active_status</code>, or <code>system</code>.</td></tr>
+      <tr><td><code>is_read</code></td><td>Boolean flag tracking unread notifications for the topbar badge and Notification Center.</td></tr>
+      <tr><td><code>expiring_warning_minutes</code></td><td>Admin-configurable lead time (minutes before expiry) to emit an expiry reminder.</td></tr>
+      <tr><td><code>polling_interval_seconds</code></td><td>Admin-configurable refresh interval (5–120s) used by live dashboard AJAX polling.</td></tr>
+      <tr><td><code>enable_expiry_alerts</code></td><td>Toggle (global and per-user) controlling whether upcoming expiry reminders are created.</td></tr>
+      <tr><td><code>enable_idle_reminders</code></td><td>Toggle (global and per-user) controlling reminders when no active status is set.</td></tr>
+    </tbody>
+  </table>
+  <div class="page-num">18</div>
+</section>
+
+<!-- ==================== PAGES 19-23: 3.10 SCREENSHOTS ==================== -->
+<section class="page">
+  <h2 class="sec-title">3.10 SAMPLE INPUT AND OUTPUT SCREENS</h2>
+  <p class="justify">
+    All screenshots in this section were captured directly from the live, running StatusSync application served at <code>http://127.0.0.1:8000/</code> in Google Chrome.
+  </p>
+
+  <h2 class="sec-title" style="font-size:12pt;">SCREENSHOT 1: LANDING PAGE</h2>
+  <img class="shot-img" src="screenshots/landing.png" alt="StatusSync Landing Page" />
+  <div class="fig-caption">Figure 3.8: StatusSync Landing Page introducing real-time availability sharing</div>
+  <p class="justify">
+    The landing page serves unauthenticated visitors at the root route (<code>/</code>), while authenticated users are redirected automatically to their role-specific dashboard. It presents a minimalist light layout with clear visual hierarchy, a live-styled team board preview, a three-step "How StatusSync Works" breakdown, and direct <strong>Create Account</strong> and <strong>Sign In</strong> buttons.
+  </p>
+  <ul>
+    <li><strong>Navigation Bar:</strong> Provides immediate access to Docs (<code>/help/</code>), Sign In (<code>/login/</code>), and Get Started (<code>/register/</code>).</li>
+    <li><strong>Feature Clarity:</strong> Summarizes role-based access, timestamp-based automatic expiry, smart notifications, and Chrome Manifest V3 extension support.</li>
+  </ul>
+  <div class="page-num">19</div>
+</section>
+
+<section class="page">
+  <h2 class="sec-title" style="font-size:12pt;">SCREENSHOT 2: LOGIN PAGE</h2>
+  <img class="shot-img" src="screenshots/login.png" alt="StatusSync Login Page" />
+  <div class="fig-caption">Figure 3.9: StatusSync Sign In Page with Username/Email and Password Reset</div>
+  <p class="justify">
+    The Sign In screen (<code>/login/</code>) authenticates users securely against Django’s built-in authentication backend using PBKDF2 password hashing and CSRF token verification. For convenience, the backend view accepts either a user’s <strong>username</strong> or their registered <strong>email address</strong>.
+  </p>
+  <ul>
+    <li><strong>Account Validation:</strong> Prevents deactivated accounts from signing in and displays clear, non-leaky error messages on invalid credentials.</li>
+    <li><strong>Password Reset Flow:</strong> Includes a direct <em>Forgot password?</em> link routed to Django’s password reset workflow (<code>/password-reset/</code>).</li>
+    <li><strong>Post-Login Routing:</strong> Automatically ensures a <code>UserProfile</code> exists and redirects straight to the user’s appropriate dashboard.</li>
+  </ul>
+  <div class="page-num">20</div>
+</section>
+
+<section class="page">
+  <h2 class="sec-title" style="font-size:12pt;">SCREENSHOT 3: REGISTRATION PAGE</h2>
+  <img class="shot-img" src="screenshots/register.png" alt="StatusSync Registration Page" />
+  <div class="fig-caption">Figure 3.10: User Registration Page with Role Selection</div>
+  <p class="justify">
+    The Registration page (<code>/register/</code>) uses a validated Django form (<code>RegistrationForm</code>) that collects full name, unique username, unique email address, account role (<strong>Member</strong>, <strong>Team Manager</strong>, or <strong>Admin</strong>), optional job title, and confirmed password (minimum 6 characters).
+  </p>
+  <ul>
+    <li><strong>Automatic Provisioning:</strong> Upon successful submission, the view splits the full name, creates the Django <code>User</code>, provisions a <code>UserProfile</code> with an auto-generated Chrome extension <code>api_token</code>, and signs the user in immediately.</li>
+    <li><strong>Accessible Light Dropdowns:</strong> Styled with <code>color-scheme: light</code> and high-contrast slate typography for crisp legibility on screen and in print.</li>
+  </ul>
+  <div class="page-num">21</div>
+</section>
+
+<section class="page">
+  <h2 class="sec-title" style="font-size:12pt;">SCREENSHOT 4: PERSONAL / MEMBER DASHBOARD</h2>
+  <img class="shot-img" src="screenshots/dashboard_member.png" alt="StatusSync Member Dashboard" />
+  <div class="fig-caption">Figure 3.11: Live Personal Dashboard showing Current Status, 1-Click Presets, Telemetry, and Recent Statuses</div>
+  <p class="justify">
+    The Personal Dashboard (<code>/dashboard/</code>) is the central workspace for individual users and team members. At the top, the status panel displays the user’s current availability, live countdown ring, and four <strong>1-click instant presets</strong> (<em>Deep Work · 1h</em>, <em>Meeting · 30m</em>, <em>Break · 15m</em>, <em>Away · 30m</em>).
+  </p>
+  <ul>
+    <li><strong>Personal Telemetry Strip:</strong> Shows live database metrics—Current State, Today’s Updates, Total Logged Statuses, and Unread Alerts.</li>
+    <li><strong>Live Polling &amp; Notifications:</strong> Polls <code>/api/dashboard-poll/</code> in the background to update shared connections and unread alert badges without manual page reloads.</li>
+    <li><strong>Quick Templates &amp; History:</strong> Lists recent personal status logs alongside Admin-configured quick templates for one-click activation.</li>
+  </ul>
+  <div class="page-num">22</div>
+</section>
+
+<section class="page">
+  <h2 class="sec-title" style="font-size:12pt;">SCREENSHOT 5: HELP &amp; DOCUMENTATION PAGE</h2>
+  <img class="shot-img" style="max-height:86mm;" src="screenshots/help.png" alt="StatusSync Help Page" />
+  <div class="fig-caption">Figure 3.12: Built-in Help and Documentation Page</div>
+
+  <p class="justify" style="font-size:10pt;">
+    The built-in Help page (<code>/help/</code>) guides users through status creation, automatic expiry, 8-character team invitation codes, notification preferences, and loading the Manifest V3 Chrome extension in Developer Mode. Below are six valid sample status records seeded into <code>db.sqlite3</code> via <code>python manage.py seed_demo</code>:
+  </p>
+  <table style="font-size:9.3pt;">
+    <thead><tr><th>User</th><th>Category</th><th>Message</th><th>Team</th><th>State</th></tr></thead>
+    <tbody>
+      <tr><td>priya</td><td>Deep Work</td><td>Working on Django views and SQLite models</td><td>MCA Project Team Alpha</td><td>Active</td></tr>
+      <tr><td>manager</td><td>In a Meeting</td><td>In a project review meeting</td><td>MCA Project Team Alpha</td><td>Active</td></tr>
+      <tr><td>kabir</td><td>Working Remotely</td><td>Working remotely from studio</td><td>Design &amp; QA Guild</td><td>Active</td></tr>
+      <tr><td>ananya</td><td>On Break</td><td>Taking a quick coffee break</td><td>MCA Project Team Alpha</td><td>Active</td></tr>
+      <tr><td>vikram</td><td>Busy</td><td>Testing Chrome Manifest V3 extension</td><td>Design &amp; QA Guild</td><td>Active</td></tr>
+      <tr><td>rohan</td><td>Away</td><td>Lunch break (completed)</td><td>MCA Project Team Alpha</td><td>Expired</td></tr>
+    </tbody>
+  </table>
+  <div class="page-num">23</div>
+</section>
+
+<!-- ==================== PAGES 24-25: CHAPTER 4 CODING ==================== -->
+<section class="page">
+  <h1 class="chapter-title">CHAPTER 4: CODING – SAMPLE CODE</h1>
+  <p class="justify">
+    This chapter presents representative production code directly from the StatusSync Django backend demonstrating automatic timestamp expiry, atomic status creation, cryptographic invite codes, role-based access enforcement, and token-authenticated Chrome extension APIs.
+  </p>
+
+  <h2 class="sec-title">4.1 AUTOMATIC STATUS EXPIRY (STATUSES/SERVICES.PY)</h2>
+  <p class="justify" style="font-size:10pt;">Evaluates all active statuses whose <code>expires_at</code> timestamp has passed and reverts them to inactive in a single SQL UPDATE.</p>
+  <pre class="code-block">def expire_overdue_statuses(user=None):
+    """Automatically mark expired active statuses as inactive."""
+    now = timezone.now()
+    qs = StatusUpdate.objects.filter(is_active=True, expires_at__lte=now)
+    if user is not None:
+        qs = qs.filter(user=user)
+    return qs.update(is_active=False)</pre>
+
+  <h2 class="sec-title">4.2 CREATING AN ACTIVE STATUS (STATUSES/SERVICES.PY)</h2>
+  <p class="justify" style="font-size:10pt;">Deactivates any prior active status for the user before persisting the new time-bound status.</p>
+  <pre class="code-block">def set_user_status(user, category, message, duration_minutes, team=None):
+    """Deactivate previous active statuses and create a new active status."""
+    StatusUpdate.objects.filter(user=user, is_active=True).update(is_active=False)
+    now = timezone.now()
+    expires_at = now + timedelta(minutes=int(duration_minutes))
+    return StatusUpdate.objects.create(
+        user=user, team=team, category=category,
+        message=message, expires_at=expires_at, is_active=True,
+    )</pre>
+  <div class="page-num">24</div>
+</section>
+
+<section class="page">
+  <h2 class="sec-title">4.3 UNIQUE INVITATION CODE GENERATION (TEAMS/MODELS.PY)</h2>
+  <p class="justify" style="font-size:10pt;">Uses Python’s cryptographically secure <code>secrets</code> module to create hard-to-guess 8-character team invitation codes.</p>
+  <pre class="code-block">def generate_invite_code(length=8):
+    """Generate a unique uppercase alphanumeric team invitation code."""
+    alphabet = string.ascii_uppercase + string.digits
+    return ''.join(secrets.choice(alphabet) for _ in range(length))</pre>
+
+  <h2 class="sec-title">4.4 ROLE-BASED ACCESS DECORATOR (ACCOUNTS/DECORATORS.PY)</h2>
+  <p class="justify" style="font-size:10pt;">Enforces backend authorization on Admin and Team Manager routes regardless of frontend navigation.</p>
+  <pre class="code-block">def role_required(*allowed_roles):
+    """Restrict view access to users with one of the specified roles."""
+    def decorator(view_func):
+        @login_required
+        @wraps(view_func)
+        def _wrapped(request, *args, **kwargs):
+            profile = get_or_create_profile(request.user)
+            if profile.role not in allowed_roles:
+                messages.error(request, 'You do not have permission to access that page.')
+                return redirect('dashboard')
+            return view_func(request, *args, **kwargs)
+        return _wrapped
+    return decorator</pre>
+
+  <h2 class="sec-title">4.5 CHROME EXTENSION TOKEN AUTH (NOTIFICATIONS/API_VIEWS.PY)</h2>
+  <pre class="code-block">def _auth_token_user(request):
+    """Authenticate Chrome extension requests via X-API-Token or Bearer header."""
+    token = request.headers.get('X-API-Token', '').strip()
+    if not token:
+        auth_header = request.headers.get('Authorization', '')
+        if auth_header.startswith('Bearer '):
+            token = auth_header[7:].strip()
+    profile = UserProfile.objects.select_related('user').filter(
+        api_token=token, user__is_active=True
+    ).first()
+    return profile.user if profile else None</pre>
+  <div class="page-num">25</div>
+</section>
+
+<!-- ==================== PAGE 26: CHAPTER 5 LIMITATIONS ==================== -->
+<section class="page">
+  <h1 class="chapter-title">CHAPTER 5: LIMITATIONS OF THE SYSTEM</h1>
+  <p class="justify">
+    StatusSync was carefully scoped as an MCA-I Semester-I mini project prioritizing simplicity, reliability, and strict adherence to the prescribed Python, Django, SQLite, and Chrome Manifest V3 stack. Consequently, the current version has the following practical limitations:
+  </p>
+  <ul>
+    <li><strong>HTTP Polling Instead of WebSockets:</strong> Live dashboard updates rely on lightweight periodic AJAX polling (<code>/api/dashboard-poll/</code>) rather than persistent WebSockets (Django Channels + Redis). While ideal for a student mini project, changes appear after the configured polling interval (default 15 seconds) rather than instantaneously within milliseconds.</li>
+    <li><strong>Console Email Backend by Default:</strong> In local development, Django’s password reset workflow outputs reset links to the server console until production SMTP credentials are configured in environment variables (<code>.env</code>).</li>
+    <li><strong>SQLite Concurrency Boundaries:</strong> SQLite provides zero-setup persistence and handles academic/small-team workloads smoothly, but very high concurrent write traffic in large enterprises would require migrating to PostgreSQL.</li>
+    <li><strong>Chrome Extension Distribution Mode:</strong> The Manifest V3 companion extension is packaged for local installation via Chrome’s <em>Developer Mode → Load unpacked</em> workflow rather than published publicly on the Chrome Web Store.</li>
+    <li><strong>Localhost Host Permissions:</strong> By default, the extension manifest permits <code>http://127.0.0.1:8000/*</code> and <code>http://localhost:8000/*</code>; deploying to a public domain requires adding that production domain to <code>manifest.json</code>.</li>
+    <li><strong>No External Calendar Integrations:</strong> Statuses are created manually or via quick templates; the current version does not automatically sync with Google Calendar or Microsoft Outlook meetings.</li>
+    <li><strong>Scope Boundaries:</strong> AI/ML predictions, enterprise SSO (SAML/OAuth), and complex organizational hierarchies are intentionally excluded to remain faithful to the MCA-I mini-project syllabus.</li>
+  </ul>
+  <div class="page-num">26</div>
+</section>
+
+<!-- ==================== PAGE 27: CHAPTER 6 ENHANCEMENTS ==================== -->
+<section class="page">
+  <h1 class="chapter-title">CHAPTER 6: PROPOSED ENHANCEMENTS</h1>
+  <p class="justify">
+    Because StatusSync is built on a clean, modular Django architecture with well-separated domain services and JSON APIs, it can easily be extended in future iterations without rewriting core modules. Key proposed enhancements include:
+  </p>
+  <ul>
+    <li><strong>Calendar Synchronization:</strong> Integrate Google Calendar and Microsoft Outlook APIs so users automatically switch to <em>In a Meeting</em> during scheduled calendar events and revert to <em>Available</em> when meetings conclude.</li>
+    <li><strong>WebSocket Push Updates:</strong> Introduce Django Channels with Redis for sub-second push notifications and instant team availability updates across large organizations.</li>
+    <li><strong>Status Analytics &amp; Export:</strong> Allow individuals and Team Managers to export personal focus logs or team availability summaries as downloadable CSV or PDF reports.</li>
+    <li><strong>Recurring Status Schedules:</strong> Enable users to define automated daily rules (for example, automatic <em>On Break</em> from 1:00 PM–1:45 PM or daily morning <em>Deep Work</em> blocks).</li>
+    <li><strong>Messaging Platform Webhooks:</strong> Synchronize StatusSync updates automatically with Slack, Microsoft Teams, or Discord presence statuses.</li>
+    <li><strong>Progressive Web App (PWA) &amp; Mobile Push:</strong> Add a web app manifest and service worker for installable mobile access and native push reminders on Android/iOS.</li>
+    <li><strong>Chrome Web Store Publication &amp; Domain Config:</strong> Publish the Manifest V3 extension to the Chrome Web Store with configurable HTTPS server endpoints.</li>
+    <li><strong>Production Database Scaling:</strong> Switch Django’s <code>DATABASES</code> configuration to PostgreSQL for multi-worker cloud deployments supporting thousands of concurrent users.</li>
+  </ul>
+  <div class="page-num">27</div>
+</section>
+
+<!-- ==================== PAGE 28: CHAPTER 7 CONCLUSION ==================== -->
+<section class="page">
+  <h1 class="chapter-title">CHAPTER 7: CONCLUSION</h1>
+  <p class="justify">
+    <strong>StatusSync</strong> successfully achieves every functional and technical goal defined for the MCA-I Semester-I mini project. It demonstrates how a thoughtfully engineered, lightweight web application paired with a companion browser extension can solve a real everyday communication challenge: knowing when people are available without interrupting their focus.
+  </p>
+  <p class="justify">
+    Throughout development, all five required modules—<strong>User Profile &amp; Authentication</strong>, <strong>Team/Group Management</strong>, <strong>Status Update Management with Automatic Expiry</strong>, <strong>Role-Based Dashboards &amp; Notifications</strong>, and the <strong>Manifest V3 Chrome Extension</strong>—were designed, integrated onto a unified SQLite database, and verified end-to-end. Backend role-based access decorators and team isolation rules guarantee secure data boundaries across Administrators, Team Managers, and Members.
+  </p>
+  <p class="justify">
+    The user interface was refined into a crisp, minimalist light workspace designed for clarity and zero visual clutter, while environment-variable settings and WhiteNoise static asset bundling make the project version-deployable. All major workflows were validated via an automated 8-test Django suite (<code>python manage.py test</code>) with zero errors.
+  </p>
+
+  <h3 class="sub-head">Summary of Verified Achievements</h3>
+  <ul>
+    <li>Complete implementation of all five modules strictly within Python, Django 5.1, SQLite, HTML5/CSS3/JS, and Chrome Manifest V3.</li>
+    <li>Reliable server-side automatic status expiry (on-demand + <code>expire_statuses</code> management command) with live client countdowns.</li>
+    <li>Individual-first personal dashboard alongside full Team Manager and Administrator control centers.</li>
+    <li>Realistic demo dataset (<code>seed_demo</code>) covering 1 Admin, 2 Team Managers, 5 Members, 2 Teams, and 6 status records across categories.</li>
+    <li>Full test verification (<code>8/8</code> tests passing) and production static collection via WhiteNoise.</li>
+  </ul>
+  <div class="page-num">28</div>
+</section>
+
+<!-- ==================== PAGE 29: CHAPTER 8 BIBLIOGRAPHY ==================== -->
+<section class="page">
+  <h1 class="chapter-title">CHAPTER 8: BIBLIOGRAPHY</h1>
+  <p class="justify">
+    The following official technical documentation, web standards, and institutional guidelines were consulted throughout the design, implementation, testing, and documentation of StatusSync:
+  </p>
+  <ul>
+    <li><strong>Sinhgad Institute of Management (SIOM-MCA), Pune:</strong> MCA–I Semester–I Mini Project Report Format Guidelines (Academic Year 2026–27).</li>
+    <li><strong>Python Software Foundation:</strong> Python 3.12 Official Documentation — <code>https://docs.python.org/3/</code></li>
+    <li><strong>Django Software Foundation:</strong> Django 5.1 Official Documentation (Models, Views, Templates, Authentication, Timezones, Testing) — <code>https://docs.djangoproject.com/en/5.1/</code></li>
+    <li><strong>SQLite Consortium:</strong> SQLite 3 Relational Database Documentation — <code>https://www.sqlite.org/docs.html</code></li>
+    <li><strong>Chrome for Developers:</strong> Google Chrome Extensions Manifest V3, Storage, Alarms, and Notifications API Reference — <code>https://developer.chrome.com/docs/extensions/</code></li>
+    <li><strong>Mozilla Developer Network (MDN Web Docs):</strong> HTML5, CSS3, Fetch API, and Web Notifications API Documentation — <code>https://developer.mozilla.org/</code></li>
+    <li><strong>WhiteNoise Documentation:</strong> Radically Simplified Static File Serving for Python Web Apps — <code>https://whitenoise.readthedocs.io/</code></li>
+    <li><strong>Visual Studio Code Documentation:</strong> Python &amp; Django Development Guide — <code>https://code.visualstudio.com/docs/python/tutorial-django</code></li>
+  </ul>
+  <p class="center bold" style="margin-top: 26mm;">— END OF REPORT —</p>
+  <div class="page-num">29</div>
+</section>
+
+</body>
+</html>

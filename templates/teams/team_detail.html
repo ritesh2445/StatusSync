@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% block title %}{{ team.name }} — StatusSync{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ team.name }}</h1>
+    <p class="page-subtitle">{{ team.description|default:"Team availability & member directory" }}</p>
+  </div>
+  <div class="flex-gap">
+    <a href="{% url 'team_list' %}" class="btn btn-secondary">← All Teams</a>
+    {% if is_member and not is_manager_or_admin %}
+      <form method="post" action="{% url 'leave_team' team.id %}" onsubmit="return confirm('Leave this team?');">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Leave Team</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="grid-sidebar">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Team Members ({{ member_rows|length }})</h2>
+    </div>
+
+    <!-- Manager Card -->
+    <div class="member-card mb-2" style="border-color: rgba(59, 155, 255, 0.35);">
+      <div class="member-top">
+        <div class="flex-gap">
+          <div class="avatar-circle">{{ team.manager.profile.display_name|slice:":1"|upper }}</div>
+          <div>
+            <strong>{{ team.manager.profile.display_name }}</strong>
+            <span class="status-pill badge-primary" style="margin-left:0.4rem;">Team Manager</span>
+          </div>
+        </div>
+        <span class="status-pill badge-{{ manager_status.color_class }}">
+          <span class="status-dot dot-{{ manager_status.color_class }}"></span> {{ manager_status.category_label }}
+        </span>
+      </div>
+      <div class="muted">{{ manager_status.message }} · {{ manager_status.remaining_display }}</div>
+    </div>
+
+    <!-- Members List -->
+    <div style="display:flex; flex-direction:column; gap:0.75rem;">
+      {% for row in member_rows %}
+        <div class="member-card">
+          <div class="member-top">
+            <div class="flex-gap">
+              <div class="avatar-circle">{{ row.user.profile.display_name|slice:":1"|upper }}</div>
+              <div>
+                <strong>{{ row.user.profile.display_name }}</strong>
+                <div class="muted">@{{ row.user.username }}{% if row.user.profile.job_title %} · {{ row.user.profile.job_title }}{% endif %}</div>
+              </div>
+            </div>
+            <div class="flex-gap">
+              <span class="status-pill badge-{{ row.status.color_class }}">
+                <span class="status-dot dot-{{ row.status.color_class }}"></span> {{ row.status.category_label }}
+              </span>
+              {% if is_manager_or_admin %}
+                <form method="post" action="{% url 'remove_member' team.id row.user.id %}" onsubmit="return confirm('Remove {{ row.user.username }}?');">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+                </form>
+              {% endif %}
+            </div>
+          </div>
+          <div class="muted">{{ row.status.message }} · {{ row.status.remaining_display }}</div>
+        </div>
+      {% empty %}
+        <p class="muted">No members have joined this team yet. Share the invitation code!</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  {% if is_manager_or_admin %}
+    <div style="display:flex; flex-direction:column; gap:1.25rem;">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Invitation Code</h2>
+        </div>
+        <p class="muted mb-2">Share this code with members so they can join <strong>{{ team.name }}</strong>:</p>
+        <div class="invite-box mb-2">{{ team.invite_code }}</div>
+        <form method="post">
+          {% csrf_token %}
+          <button type="submit" name="regenerate_code" value="1" class="btn btn-secondary btn-sm">Regenerate Code</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Manage Team</h2>
+        </div>
+        <form method="post">
+          {% csrf_token %}
+          {% for field in edit_form %}
+            <div class="form-group">
+              <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+            </div>
+          {% endfor %}
+          <button type="submit" class="btn btn-primary btn-sm">Update Team</button>
+        </form>
+        <hr style="border:none; border-top:1px solid var(--border-subtle); margin:1rem 0;" />
+        <form method="post" action="{% url 'delete_team' team.id %}" onsubmit="return confirm('Permanently delete {{ team.name }}?');">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger btn-sm">Delete Team</button>
+        </form>
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}StatusSync{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-command-bar">
+      <div class="command-pill">
+        <a href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'landing' %}{% endif %}" class="brand">
+          <span class="brand-mark">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+              <path d="M2 12c2.5-4 5-4 7.5 0s5 4 7.5 0 3.5-2 5-2"/>
+            </svg>
+          </span>
+          <span>StatusSync</span>
+        </a>
+
+        {% if user.is_authenticated %}
+          <nav class="pill-nav" id="navLinks">
+            <a href="{% url 'dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">Dashboard</a>
+            <a href="{% url 'create_status' %}" class="nav-link {% if request.resolver_match.url_name == 'create_status' %}active{% endif %}">Set Status</a>
+            <a href="{% url 'status_history' %}" class="nav-link {% if request.resolver_match.url_name == 'status_history' %}active{% endif %}">History</a>
+            <a href="{% url 'team_list' %}" class="nav-link {% if 'team' in request.resolver_match.url_name %}active{% endif %}">Teams</a>
+            <a href="{% url 'notifications_list' %}" class="nav-link {% if request.resolver_match.url_name == 'notifications_list' %}active{% endif %}">
+              Notifications
+              <span id="navNotifBadge" class="nav-badge" {% if unread_notifications_count == 0 %}style="display:none"{% endif %}>
+                {{ unread_notifications_count }}
+              </span>
+            </a>
+            {% if user_profile and user_profile.is_admin %}
+              <a href="{% url 'admin_users' %}" class="nav-link {% if 'admin_users' in request.resolver_match.url_name %}active{% endif %}">Users</a>
+              <a href="{% url 'admin_statuses' %}" class="nav-link {% if request.resolver_match.url_name == 'admin_statuses' %}active{% endif %}">Moderation</a>
+              <a href="{% url 'admin_templates' %}" class="nav-link {% if request.resolver_match.url_name == 'admin_templates' %}active{% endif %}">Templates</a>
+              <a href="{% url 'admin_settings' %}" class="nav-link {% if request.resolver_match.url_name == 'admin_settings' %}active{% endif %}">Settings</a>
+            {% endif %}
+          </nav>
+
+          <div class="flex-gap">
+            <a href="{% url 'profile' %}" class="nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">{{ user_profile.display_name }}</a>
+            <a href="{% url 'logout' %}" class="btn btn-secondary btn-sm">Logout</a>
+            <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle Menu">☰</button>
+          </div>
+        {% else %}
+          <div class="flex-gap">
+            <a href="{% url 'help' %}" class="nav-link">Docs</a>
+            <a href="{% url 'login' %}" class="nav-link">Sign In</a>
+            <a href="{% url 'register' %}" class="btn btn-primary btn-sm">Get Started</a>
+          </div>
+        {% endif %}
+      </div>
+    </header>
+
+    <main class="{% if user.is_authenticated %}container{% else %}container-auth{% endif %}">
+      {% if messages %}
+        <div class="alerts-stack">
+          {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }}">
+              <span>{{ message }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>

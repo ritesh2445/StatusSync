@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>StatusSync — Project Synopsis</title>
+  <style>
+    @page { size: A4; margin: 18mm; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; line-height: 1.6; font-size: 13px; }
+    .title-block { text-align: center; border-bottom: 2px solid #0077ff; padding-bottom: 16px; margin-bottom: 20px; }
+    .title-block h1 { font-size: 26px; color: #003566; }
+    .title-block p { color: #475569; font-size: 13.5px; margin-top: 4px; }
+    h2 { font-size: 15.5px; color: #003566; margin: 16px 0 6px; border-left: 4px solid #0077ff; padding-left: 8px; }
+    p, li { margin-bottom: 5px; }
+    ul { padding-left: 20px; }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 12px; }
+    th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; }
+    th { background: #e0f2fe; color: #003566; }
+  </style>
+</head>
+<body>
+  <div class="title-block">
+    <h1>PROJECT SYNOPSIS: STATUSSYNC</h1>
+    <p><strong>Real-Time Status &amp; Availability Sharing Platform with Chrome Companion Extension</strong></p>
+    <p>MCA-I Semester Mini Project · Python · Django · SQLite · HTML5/CSS3/JS · Chrome Manifest V3</p>
+  </div>
+
+  <h2>1. Introduction &amp; Problem Statement</h2>
+  <p><strong>StatusSync</strong> is a lightweight, real-time availability-sharing platform built for individuals and teams. In academic project groups and remote teams, people frequently interrupt one another with messages like "Are you free?" because there is no simple, auto-expiring availability board. StatusSync lets users publish short, time-bound statuses (e.g., <em>Deep Work — 1 hour</em>, <em>In a Meeting — 30 min</em>, <em>On Break</em>, <em>Working Remotely</em>) that automatically expire and revert to <strong>Available</strong>.</p>
+
+  <h2>2. Project Objectives</h2>
+  <ul>
+    <li>Provide a fast, distraction-free way for individuals and teams to share real-time availability.</li>
+    <li>Automate status expiration using timezone-aware timestamps so availability never goes stale.</li>
+    <li>Enforce clean role-based access control for <strong>Administrators</strong>, <strong>Team Managers</strong>, and <strong>Members (Individuals)</strong>.</li>
+    <li>Deliver live dashboard updates via lightweight polling and browser notifications.</li>
+    <li>Offer a Manifest V3 Google Chrome extension connected directly to the same Django backend and SQLite database.</li>
+  </ul>
+
+  <h2>3. Technology Stack &amp; Operating Environment</h2>
+  <table>
+    <tr><th>Layer</th><th>Technology</th></tr>
+    <tr><td>Frontend</td><td>HTML5, CSS3 (Responsive Dark UI), Vanilla JavaScript (ES6+), HTML5 Canvas</td></tr>
+    <tr><td>Backend</td><td>Python 3.12, Django 5.1 (ORM, Auth, CSRF, Timezone, WhiteNoise)</td></tr>
+    <tr><td>Database</td><td>SQLite 3 (<code>db.sqlite3</code>)</td></tr>
+    <tr><td>Browser Extension</td><td>Google Chrome Manifest V3 (<code>storage</code>, <code>notifications</code>, <code>alarms</code>)</td></tr>
+    <tr><td>Development &amp; OS</td><td>Visual Studio Code, Google Chrome, Windows 10/11</td></tr>
+  </table>
+
+  <h2>4. Core Modules Implemented</h2>
+  <ul>
+    <li><strong>Module 1 — User Profile &amp; Authentication (<code>accounts</code>):</strong> Registration with role selection, login (username/email), logout, password reset workflow, profile editing, API token regeneration, account notification preferences, and Admin user management.</li>
+    <li><strong>Module 2 — Team &amp; Group Management (<code>teams</code>):</strong> Team creation with auto-generated unique 8-character invitation codes, joining/leaving teams, member removal, team editing/deletion, and strict team-level access isolation.</li>
+    <li><strong>Module 3 — Status Update Management (<code>statuses</code>):</strong> Status creation across 8 categories (<em>Available, Busy, In a Meeting, Deep Work, On Break, Away, Working Remotely, Custom</em>), preset and custom durations, editing, cancellation, status history, automatic expiry (on-demand + <code>expire_statuses</code> management command), Admin moderation, and reusable <code>StatusTemplate</code>s.</li>
+    <li><strong>Module 4 — Dashboard &amp; Notification System (<code>notifications</code>):</strong> Role-specific dashboards (Member/Individual, Team Manager, Admin), live JSON polling (<code>/api/dashboard-poll/</code>), expiry warnings, idle reminders, per-user <code>NotificationPreference</code>, and Admin <code>NotificationSettings</code>.</li>
+    <li><strong>Module 5 — Chrome Browser Extension (<code>extension</code>):</strong> Manifest V3 companion popup supporting token login, live status countdown, 1-click Admin templates, compact teammate availability list, role guidance, and background expiry notifications.</li>
+  </ul>
+
+  <h2>5. Database Schema Summary</h2>
+  <p>Normalized SQLite tables managed via Django migrations: <code>User</code>, <code>UserProfile</code>, <code>Team</code>, <code>TeamMembership</code>, <code>StatusUpdate</code>, <code>StatusTemplate</code>, <code>Notification</code>, <code>NotificationSettings</code>, and <code>NotificationPreference</code>.</p>
+
+  <h2>6. Testing, Security &amp; Deployment Readiness</h2>
+  <p>Security is enforced via Django's PBKDF2 password hashing, CSRF protection, ORM parameterized queries, backend <code>@role_required</code> decorators, team-level access checks, and environment-variable configuration (<code>.env.example</code>). Static assets are production-ready via <strong>WhiteNoise</strong>. Automated test coverage (<code>python manage.py test</code>) verifies authentication, role permissions, team isolation, status auto-expiry, notifications, management commands, and Chrome extension APIs.</p>
+
+  <h2>7. Conclusion</h2>
+  <p>StatusSync delivers a complete, practical, and maintainable MCA-I mini project that solves real-world availability communication through a cohesive web application and Chrome extension.</p>
+</body>
+</html>

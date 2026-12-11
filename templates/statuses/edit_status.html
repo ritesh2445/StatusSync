@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Edit Status — StatusSync{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Edit Active Status</h1>
+    <p class="page-subtitle">Update your status message, category, or remaining duration.</p>
+  </div>
+  <a href="{% url 'dashboard' %}" class="btn btn-secondary">← Dashboard</a>
+</div>
+
+<div class="card" style="max-width:580px;">
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-group">
+      <label class="form-label" for="{{ form.category.id_for_label }}">Category</label>
+      {{ form.category }}
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="{{ form.message.id_for_label }}">Status Message</label>
+      {{ form.message }}
+      {% if form.message.errors %}<div class="form-error">{{ form.message.errors|striptags }}</div>{% endif %}
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="{{ form.duration_choice.id_for_label }}">New Duration (from now)</label>
+      {{ form.duration_choice }}
+    </div>
+    <div class="form-group" id="customMinutesWrap">
+      <label class="form-label" for="{{ form.custom_minutes.id_for_label }}">Custom Duration (Minutes)</label>
+      {{ form.custom_minutes }}
+      {% if form.custom_minutes.errors %}<div class="form-error">{{ form.custom_minutes.errors|striptags }}</div>{% endif %}
+    </div>
+    <button type="submit" class="btn btn-primary">Save Status</button>
+  </form>
+</div>
+{% endblock %}

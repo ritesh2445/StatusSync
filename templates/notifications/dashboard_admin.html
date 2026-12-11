@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard — StatusSync{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Admin Control Center</h1>
+    <p class="page-subtitle">Real-time platform statistics, user & team oversight, and notification settings.</p>
+  </div>
+  <div class="flex-gap">
+    <a href="{% url 'admin_settings' %}" class="btn btn-secondary">⚙ Settings</a>
+    <a href="{% url 'admin_templates' %}" class="btn btn-primary">Manage Templates</a>
+  </div>
+</div>
+
+<!-- Platform Statistics (Real DB Values) -->
+<div class="grid-4 mb-2" style="grid-template-columns: repeat(5, minmax(0, 1fr));">
+  <div class="stat-card">
+    <div class="stat-label">Total Users</div>
+    <div class="stat-value">{{ total_users }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Members</div>
+    <div class="stat-value">{{ total_members }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Team Managers</div>
+    <div class="stat-value">{{ total_managers }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Total Teams</div>
+    <div class="stat-value">{{ total_teams }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label" style="color:var(--cyan);">Active Statuses</div>
+    <div class="stat-value" style="color:var(--cyan);">{{ total_active_statuses }}</div>
+  </div>
+</div>
+
+<div class="grid-sidebar">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Recent Platform Status Updates</h2>
+      <a href="{% url 'admin_statuses' %}" class="btn btn-secondary btn-sm">Moderate All</a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>Category</th>
+            <th>Message</th>
+            <th>State</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for st in recent_statuses %}
+            <tr>
+              <td><strong>{{ st.user.profile.display_name }}</strong></td>
+              <td><span class="status-pill badge-{{ st.color_class }}">{{ st.get_category_display }}</span></td>
+              <td>{{ st.message }}</td>
+              <td>
+                {% if st.is_active %}
+                  <span class="status-pill badge-success">Active</span>
+                {% else %}
+                  <span class="muted">Ended</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4" class="muted">No status updates recorded yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div style="display:flex; flex-direction:column; gap:1.25rem;">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Quick Admin Actions</h2>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:0.6rem;">
+        <a href="{% url 'admin_users' %}" class="btn btn-secondary">Manage Users & Roles</a>
+        <a href="{% url 'team_list' %}" class="btn btn-secondary">Manage All Teams</a>
+        <a href="{% url 'admin_statuses' %}" class="btn btn-secondary">Moderate Status Updates</a>
+        <a href="{% url 'admin_templates' %}" class="btn btn-secondary">Extension & Status Templates</a>
+        <a href="{% url 'admin_settings' %}" class="btn btn-secondary">Notification & Extension Settings</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Recent Teams</h2>
+      </div>
+      {% for t in recent_teams %}
+        <div class="flex-between" style="padding:0.45rem 0; border-bottom:1px solid rgba(167,183,204,0.1);">
+          <a href="{% url 'team_detail' t.id %}"><strong>{{ t.name }}</strong></a>
+          <span class="muted">{{ t.invite_code }}</span>
+        </div>
+      {% empty %}
+        <p class="muted">No teams created yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}Status History — StatusSync{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Status History</h1>
+    <p class="page-subtitle">Review your past availability logs{% if team_history %} and team member updates{% endif %}.</p>
+  </div>
+  <a href="{% url 'create_status' %}" class="btn btn-primary">+ New Status</a>
+</div>
+
+<div class="card table-wrap mb-2">
+  <div class="card-header">
+    <h2 class="card-title">Your Status History</h2>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>Category</th>
+        <th>Message</th>
+        <th>Team</th>
+        <th>Created</th>
+        <th>Expires</th>
+        <th>State</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for st in my_history %}
+        <tr>
+          <td>
+            <span class="status-pill badge-{{ st.color_class }}">
+              <span class="status-dot dot-{{ st.color_class }}"></span> {{ st.get_category_display }}
+            </span>
+          </td>
+          <td>{{ st.message }}</td>
+          <td>{{ st.team.name|default:"All Teams" }}</td>
+          <td class="muted">{{ st.created_at|date:"M d, h:i A" }}</td>
+          <td class="muted">{{ st.expires_at|date:"M d, h:i A" }}</td>
+          <td>
+            {% if st.is_active %}
+              <span class="status-pill badge-success">Active ({{ st.remaining_display }})</span>
+            {% else %}
+              <span class="status-pill badge-warning" style="opacity:0.7;">Ended</span>
+            {% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="muted">No status updates recorded yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if team_history %}
+  <div class="card table-wrap mt-3">
+    <div class="card-header">
+      <h2 class="card-title">Team Members' Status History</h2>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Member</th>
+          <th>Category</th>
+          <th>Message</th>
+          <th>Created</th>
+          <th>State</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for st in team_history %}
+          <tr>
+            <td><strong>{{ st.user.profile.display_name }}</strong></td>
+            <td><span class="status-pill badge-{{ st.color_class }}">{{ st.get_category_display }}</span></td>
+            <td>{{ st.message }}</td>
+            <td class="muted">{{ st.created_at|date:"M d, h:i A" }}</td>
+            <td>
+              {% if st.is_active %}
+                <span class="status-pill badge-success">Active</span>
+              {% else %}
+                <span class="muted">Ended</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endif %}
+{% endblock %}

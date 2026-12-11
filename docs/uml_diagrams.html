@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>StatusSync — Complete UML Diagrams</title>
+  <style>
+    @page { size: A4; margin: 16mm; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; background: #fff; line-height: 1.5; }
+    .cover { page-break-after: always; display: flex; flex-direction: column; justify-content: center; min-height: 92vh; text-align: center; border: 2px solid #0077ff; border-radius: 12px; padding: 40px; }
+    .cover h1 { font-size: 34px; color: #003566; margin-bottom: 10px; }
+    .cover h2 { font-size: 18px; color: #0077ff; font-weight: 600; margin-bottom: 24px; }
+    .cover p { font-size: 14px; color: #475569; margin: 6px 0; }
+    .diagram-page { page-break-after: always; padding-top: 6px; }
+    .diagram-page:last-child { page-break-after: auto; }
+    h3 { font-size: 18px; color: #003566; border-bottom: 2px solid #0077ff; padding-bottom: 6px; margin-bottom: 10px; }
+    .caption { font-size: 12.5px; color: #475569; margin-bottom: 14px; }
+    svg { width: 100%; height: auto; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc; }
+    text { font-family: 'Segoe UI', Arial, sans-serif; }
+  </style>
+</head>
+<body>
+  <section class="cover">
+    <h1>StatusSync</h1>
+    <h2>Complete UML &amp; System Architecture Diagrams</h2>
+    <p><strong>MCA-I Semester Mini Project</strong></p>
+    <p>Real-Time Status &amp; Availability Sharing Platform</p>
+    <p style="margin-top:28px;">Stack: Python 3.12 · Django 5.1 · SQLite · HTML5/CSS3/JS · Chrome Manifest V3</p>
+    <p style="margin-top:10px; font-size:12px; color:#64748b;">Includes: Use Case, Entity-Relationship (ERD), Class, Activity, Sequence, Component, Deployment, and Module Hierarchy Diagrams</p>
+  </section>
+
+  <!-- 1. Use Case Diagram -->
+  <section class="diagram-page">
+    <h3>1. Use Case Diagram</h3>
+    <p class="caption">Illustrates interactions between Member (Individual), Team Manager, and Administrator actors and StatusSync use cases.</p>
+    <svg viewBox="0 0 800 500">
+      <rect x="190" y="25" width="420" height="450" rx="10" fill="#ffffff" stroke="#0077ff" stroke-width="2"/>
+      <text x="400" y="50" text-anchor="middle" font-size="15" font-weight="bold" fill="#003566">StatusSync System Boundary</text>
+
+      <!-- Actors -->
+      <circle cx="80" cy="130" r="16" fill="none" stroke="#0f172a" stroke-width="2"/><line x1="80" y1="146" x2="80" y2="195" stroke="#0f172a" stroke-width="2"/><line x1="55" y1="165" x2="105" y2="165" stroke="#0f172a" stroke-width="2"/><line x1="80" y1="195" x2="60" y2="225" stroke="#0f172a" stroke-width="2"/><line x1="80" y1="195" x2="100" y2="225" stroke="#0f172a" stroke-width="2"/>
+      <text x="80" y="245" text-anchor="middle" font-size="13" font-weight="bold">Member</text>
+
+      <circle cx="80" cy="340" r="16" fill="none" stroke="#0f172a" stroke-width="2"/><line x1="80" y1="356" x2="80" y2="405" stroke="#0f172a" stroke-width="2"/><line x1="55" y1="375" x2="105" y2="375" stroke="#0f172a" stroke-width="2"/><line x1="80" y1="405" x2="60" y2="435" stroke="#0f172a" stroke-width="2"/><line x1="80" y1="405" x2="100" y2="435" stroke="#0f172a" stroke-width="2"/>
+      <text x="80" y="455" text-anchor="middle" font-size="13" font-weight="bold">Team Manager</text>
+
+      <circle cx="715" cy="240" r="16" fill="none" stroke="#0f172a" stroke-width="2"/><line x1="715" y1="256" x2="715" y2="305" stroke="#0f172a" stroke-width="2"/><line x1="690" y1="275" x2="740" y2="275" stroke="#0f172a" stroke-width="2"/><line x1="715" y1="305" x2="695" y2="335" stroke="#0f172a" stroke-width="2"/><line x1="715" y1="305" x2="735" y2="335" stroke="#0f172a" stroke-width="2"/>
+      <text x="715" y="355" text-anchor="middle" font-size="13" font-weight="bold">Administrator</text>
+
+      <!-- Use cases -->
+      <ellipse cx="400" cy="95" rx="145" ry="22" fill="#e0f2fe" stroke="#0284c7"/><text x="400" y="100" text-anchor="middle" font-size="12">Register / Login / Reset Password</text>
+      <ellipse cx="400" cy="150" rx="145" ry="22" fill="#e0f2fe" stroke="#0284c7"/><text x="400" y="155" text-anchor="middle" font-size="12">Create / Edit / Cancel Status</text>
+      <ellipse cx="400" cy="205" rx="145" ry="22" fill="#e0f2fe" stroke="#0284c7"/><text x="400" y="210" text-anchor="middle" font-size="12">Use Chrome Extension Companion</text>
+      <ellipse cx="400" cy="260" rx="145" ry="22" fill="#e0f2fe" stroke="#0284c7"/><text x="400" y="265" text-anchor="middle" font-size="12">Join / Leave Team via Invite Code</text>
+      <ellipse cx="400" cy="315" rx="145" ry="22" fill="#dbeafe" stroke="#1d4ed8"/><text x="400" y="320" text-anchor="middle" font-size="12">Create Team &amp; View Team Availability</text>
+      <ellipse cx="400" cy="370" rx="145" ry="22" fill="#ede9fe" stroke="#6d28d9"/><text x="400" y="375" text-anchor="middle" font-size="12">Manage Users, Teams &amp; Moderation</text>
+      <ellipse cx="400" cy="425" rx="145" ry="22" fill="#ede9fe" stroke="#6d28d9"/><text x="400" y="430" text-anchor="middle" font-size="12">Manage Templates &amp; Platform Settings</text>
+
+      <!-- Connections -->
+      <line x1="105" y1="155" x2="255" y2="95" stroke="#475569"/>
+      <line x1="105" y1="165" x2="255" y2="150" stroke="#475569"/>
+      <line x1="105" y1="175" x2="255" y2="205" stroke="#475569"/>
+      <line x1="105" y1="185" x2="255" y2="260" stroke="#475569"/>
+      <line x1="105" y1="365" x2="255" y2="150" stroke="#475569"/>
+      <line x1="105" y1="375" x2="255" y2="315" stroke="#475569"/>
+      <line x1="690" y1="260" x2="545" y2="95" stroke="#475569"/>
+      <line x1="690" y1="275" x2="545" y2="370" stroke="#475569"/>
+      <line x1="690" y1="290" x2="545" y2="425" stroke="#475569"/>
+    </svg>
+  </section>
+
+  <!-- 2. Entity-Relationship Diagram -->
+  <section class="diagram-page">
+    <h3>2. Entity-Relationship Diagram (ERD)</h3>
+    <p class="caption">Normalized SQLite relational schema implemented via Django ORM models across accounts, teams, statuses, and notifications.</p>
+    <svg viewBox="0 0 800 500">
+      <rect x="40" y="40" width="180" height="110" rx="6" fill="#fff" stroke="#0077ff" stroke-width="1.8"/>
+      <rect x="40" y="40" width="180" height="28" rx="6" fill="#0077ff"/><text x="130" y="59" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">User (Django Auth)</text>
+      <text x="52" y="85" font-size="11">PK id</text><text x="52" y="102" font-size="11">username, email</text><text x="52" y="119" font-size="11">password_hash, is_active</text>
+
+      <rect x="300" y="40" width="200" height="110" rx="6" fill="#fff" stroke="#0077ff" stroke-width="1.8"/>
+      <rect x="300" y="40" width="200" height="28" rx="6" fill="#0077ff"/><text x="400" y="59" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">UserProfile</text>
+      <text x="312" y="85" font-size="11">FK user_id (1:1)</text><text x="312" y="102" font-size="11">role, job_title, bio</text><text x="312" y="119" font-size="11">api_token (UNIQUE)</text>
+
+      <rect x="570" y="40" width="195" height="110" rx="6" fill="#fff" stroke="#0284c7" stroke-width="1.8"/>
+      <rect x="570" y="40" width="195" height="28" rx="6" fill="#0284c7"/><text x="667" y="59" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">NotificationPreference</text>
+      <text x="582" y="85" font-size="11">FK user_id (1:1)</text><text x="582" y="102" font-size="11">enable_expiry_alerts</text><text x="582" y="119" font-size="11">enable_idle_reminders</text>
+
+      <rect x="40" y="210" width="180" height="115" rx="6" fill="#fff" stroke="#0077ff" stroke-width="1.8"/>
+      <rect x="40" y="210" width="180" height="28" rx="6" fill="#0077ff"/><text x="130" y="229" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">Team</text>
+      <text x="52" y="255" font-size="11">PK id</text><text x="52" y="272" font-size="11">name, description</text><text x="52" y="289" font-size="11">invite_code (UNIQUE)</text><text x="52" y="306" font-size="11">FK manager_id</text>
+
+      <rect x="300" y="210" width="200" height="100" rx="6" fill="#fff" stroke="#0077ff" stroke-width="1.8"/>
+      <rect x="300" y="210" width="200" height="28" rx="6" fill="#0077ff"/><text x="400" y="229" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">TeamMembership</text>
+      <text x="312" y="255" font-size="11">FK team_id, FK user_id</text><text x="312" y="272" font-size="11">UNIQUE(team_id, user_id)</text><text x="312" y="289" font-size="11">joined_at</text>
+
+      <rect x="570" y="210" width="195" height="125" rx="6" fill="#fff" stroke="#0f766e" stroke-width="1.8"/>
+      <rect x="570" y="210" width="195" height="28" rx="6" fill="#0f766e"/><text x="667" y="229" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">StatusUpdate</text>
+      <text x="582" y="255" font-size="11">FK user_id, FK team_id</text><text x="582" y="272" font-size="11">category, message</text><text x="582" y="289" font-size="11">created_at, expires_at</text><text x="582" y="306" font-size="11">is_active (BOOLEAN)</text>
+
+      <rect x="40" y="375" width="220" height="95" rx="6" fill="#fff" stroke="#6d28d9" stroke-width="1.8"/>
+      <rect x="40" y="375" width="220" height="28" rx="6" fill="#6d28d9"/><text x="150" y="394" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">Notification</text>
+      <text x="52" y="420" font-size="11">FK user_id, message</text><text x="52" y="437" font-size="11">notification_type, is_read</text>
+
+      <rect x="300" y="375" width="220" height="95" rx="6" fill="#fff" stroke="#6d28d9" stroke-width="1.8"/>
+      <rect x="300" y="375" width="220" height="28" rx="6" fill="#6d28d9"/><text x="410" y="394" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">StatusTemplate</text>
+      <text x="312" y="420" font-size="11">title, category, message</text><text x="312" y="437" font-size="11">default_duration_minutes</text>
+
+      <rect x="560" y="375" width="205" height="95" rx="6" fill="#fff" stroke="#6d28d9" stroke-width="1.8"/>
+      <rect x="560" y="375" width="205" height="28" rx="6" fill="#6d28d9"/><text x="662" y="394" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">NotificationSettings</text>
+      <text x="572" y="420" font-size="11">expiring_warning_minutes</text><text x="572" y="437" font-size="11">polling_interval_seconds</text>
+
+      <line x1="220" y1="95" x2="300" y2="95" stroke="#0f172a" stroke-width="1.5"/>
+      <line x1="130" y1="150" x2="130" y2="210" stroke="#0f172a" stroke-width="1.5"/>
+      <line x1="220" y1="260" x2="300" y2="260" stroke="#0f172a" stroke-width="1.5"/>
+      <line x1="500" y1="260" x2="570" y2="260" stroke="#0f172a" stroke-width="1.5"/>
+    </svg>
+  </section>
+
+  <!-- 3. Class Diagram -->
+  <section class="diagram-page">
+    <h3>3. Class Diagram</h3>
+    <p class="caption">Core domain models and key methods driving business logic across StatusSync.</p>
+    <svg viewBox="0 0 800 460">
+      <rect x="40" y="40" width="220" height="170" fill="#fff" stroke="#003566" stroke-width="1.6"/>
+      <line x1="40" y1="72" x2="260" y2="72" stroke="#003566"/><line x1="40" y1="145" x2="260" y2="145" stroke="#003566"/>
+      <text x="150" y="61" text-anchor="middle" font-weight="bold" font-size="13">UserProfile</text>
+      <text x="52" y="92" font-size="11">- role: CharField</text><text x="52" y="109" font-size="11">- job_title: CharField</text><text x="52" y="126" font-size="11">- api_token: CharField</text>
+      <text x="52" y="165" font-size="11">+ display_name(): str</text><text x="52" y="182" font-size="11">+ is_admin / is_team_manager</text>
+
+      <rect x="300" y="40" width="220" height="170" fill="#fff" stroke="#003566" stroke-width="1.6"/>
+      <line x1="300" y1="72" x2="520" y2="72" stroke="#003566"/><line x1="300" y1="145" x2="520" y2="145" stroke="#003566"/>
+      <text x="410" y="61" text-anchor="middle" font-weight="bold" font-size="13">StatusUpdate</text>
+      <text x="312" y="92" font-size="11">- category: CharField</text><text x="312" y="109" font-size="11">- message: CharField</text><text x="312" y="126" font-size="11">- expires_at: DateTimeField</text>
+      <text x="312" y="165" font-size="11">+ remaining_seconds(): int</text><text x="312" y="182" font-size="11">+ is_expired(): bool</text>
+
+      <rect x="560" y="40" width="200" height="170" fill="#fff" stroke="#003566" stroke-width="1.6"/>
+      <line x1="560" y1="72" x2="760" y2="72" stroke="#003566"/><line x1="560" y1="145" x2="760" y2="145" stroke="#003566"/>
+      <text x="660" y="61" text-anchor="middle" font-weight="bold" font-size="13">Team</text>
+      <text x="572" y="92" font-size="11">- name: CharField</text><text x="572" y="109" font-size="11">- invite_code: CharField</text><text x="572" y="126" font-size="11">- manager: User</text>
+      <text x="572" y="165" font-size="11">+ member_count(): int</text><text x="572" y="182" font-size="11">+ save(): auto invite_code</text>
+
+      <rect x="170" y="265" width="220" height="145" fill="#fff" stroke="#003566" stroke-width="1.6"/>
+      <line x1="170" y1="297" x2="390" y2="297" stroke="#003566"/><line x1="170" y1="360" x2="390" y2="360" stroke="#003566"/>
+      <text x="280" y="286" text-anchor="middle" font-weight="bold" font-size="13">Notification</text>
+      <text x="182" y="317" font-size="11">- message: CharField</text><text x="182" y="334" font-size="11">- notification_type: CharField</text><text x="182" y="351" font-size="11">- is_read: BooleanField</text>
+      <text x="182" y="382" font-size="11">+ mark_read()</text>
+
+      <rect x="440" y="265" width="230" height="145" fill="#fff" stroke="#003566" stroke-width="1.6"/>
+      <line x1="440" y1="297" x2="670" y2="297" stroke="#003566"/><line x1="440" y1="360" x2="670" y2="360" stroke="#003566"/>
+      <text x="555" y="286" text-anchor="middle" font-weight="bold" font-size="13">StatusTemplate</text>
+      <text x="452" y="317" font-size="11">- title, category, message</text><text x="452" y="334" font-size="11">- default_duration_minutes</text><text x="452" y="351" font-size="11">- is_active: BooleanField</text>
+      <text x="452" y="382" font-size="11">+ ensure_default_templates()</text>
+
+      <line x1="260" y1="120" x2="300" y2="120" stroke="#003566" stroke-width="1.5"/>
+      <line x1="520" y1="120" x2="560" y2="120" stroke="#003566" stroke-width="1.5"/>
+    </svg>
+  </section>
+
+  <!-- 4. Activity & Sequence Diagrams -->
+  <section class="diagram-page">
+    <h3>4. Activity Diagram — Status Lifecycle &amp; Auto-Expiry</h3>
+    <p class="caption">End-to-end flow from creating a status to expiry alert generation and automatic reversion to Available.</p>
+    <svg viewBox="0 0 800 220">
+      <circle cx="45" cy="110" r="12" fill="#003566"/>
+      <rect x="85" y="85" width="135" height="50" rx="8" fill="#e0f2fe" stroke="#0284c7"/><text x="152" y="114" text-anchor="middle" font-size="11">Set Status &amp; Timer</text>
+      <rect x="250" y="85" width="150" height="50" rx="8" fill="#e0f2fe" stroke="#0284c7"/><text x="325" y="114" text-anchor="middle" font-size="11">Save Active Status</text>
+      <polygon points="460,75 510,110 460,145 410,110" fill="#fef3c7" stroke="#d97706"/><text x="460" y="114" text-anchor="middle" font-size="10">Expired?</text>
+      <rect x="545" y="85" width="175" height="50" rx="8" fill="#dcfce7" stroke="#16a34a"/><text x="632" y="114" text-anchor="middle" font-size="11">Auto-Revert to Available</text>
+      <circle cx="755" cy="110" r="12" fill="none" stroke="#003566" stroke-width="2"/><circle cx="755" cy="110" r="7" fill="#003566"/>
+      <line x1="57" y1="110" x2="85" y2="110" stroke="#0f172a" stroke-width="1.5"/>
+      <line x1="220" y1="110" x2="250" y2="110" stroke="#0f172a" stroke-width="1.5"/>
+      <line x1="400" y1="110" x2="410" y2="110" stroke="#0f172a" stroke-width="1.5"/>
+      <line x1="510" y1="110" x2="545" y2="110" stroke="#0f172a" stroke-width="1.5"/>
+      <line x1="720" y1="110" x2="743" y2="110" stroke="#0f172a" stroke-width="1.5"/>
+    </svg>
+
+    <h3 style="margin-top:26px;">5. Sequence Diagram — Chrome Extension &amp; Live Polling</h3>
+    <p class="caption">Token-authenticated communication between the Manifest V3 Chrome extension, Django backend, and SQLite.</p>
+    <svg viewBox="0 0 800 260">
+      <rect x="50" y="20" width="120" height="32" rx="4" fill="#003566"/><text x="110" y="40" text-anchor="middle" fill="#fff" font-size="12">User</text>
+      <rect x="240" y="20" width="140" height="32" rx="4" fill="#0077ff"/><text x="310" y="40" text-anchor="middle" fill="#fff" font-size="12">Chrome Extension</text>
+      <rect x="450" y="20" width="130" height="32" rx="4" fill="#0284c7"/><text x="515" y="40" text-anchor="middle" fill="#fff" font-size="12">Django API</text>
+      <rect x="650" y="20" width="100" height="32" rx="4" fill="#0f766e"/><text x="700" y="40" text-anchor="middle" fill="#fff" font-size="12">SQLite</text>
+
+      <line x1="110" y1="52" x2="110" y2="240" stroke="#94a3b8" stroke-dasharray="4"/>
+      <line x1="310" y1="52" x2="310" y2="240" stroke="#94a3b8" stroke-dasharray="4"/>
+      <line x1="515" y1="52" x2="515" y2="240" stroke="#94a3b8" stroke-dasharray="4"/>
+      <line x1="700" y1="52" x2="700" y2="240" stroke="#94a3b8" stroke-dasharray="4"/>
+
+      <line x1="110" y1="90" x2="310" y2="90" stroke="#0f172a" stroke-width="1.5"/><text x="210" y="83" text-anchor="middle" font-size="11">1. Click Quick Status</text>
+      <line x1="310" y1="125" x2="515" y2="125" stroke="#0077ff" stroke-width="1.5"/><text x="412" y="118" text-anchor="middle" font-size="11">2. POST /api/ext/status/ (X-API-Token)</text>
+      <line x1="515" y1="160" x2="700" y2="160" stroke="#0f766e" stroke-width="1.5"/><text x="608" y="153" text-anchor="middle" font-size="11">3. Save StatusUpdate</text>
+      <line x1="515" y1="195" x2="310" y2="195" stroke="#0284c7" stroke-dasharray="4" stroke-width="1.5"/><text x="412" y="188" text-anchor="middle" font-size="11">4. Return JSON current_status</text>
+      <line x1="310" y1="225" x2="110" y2="225" stroke="#0f172a" stroke-dasharray="4" stroke-width="1.5"/><text x="210" y="218" text-anchor="middle" font-size="11">5. Schedule Expiry Alarm</text>
+    </svg>
+  </section>
+
+  <!-- 6. Component & Deployment Diagram -->
+  <section class="diagram-page">
+    <h3>6. Component &amp; Deployment Architecture</h3>
+    <p class="caption">Modular Django application structure and deployment topology using WhiteNoise static serving and SQLite.</p>
+    <svg viewBox="0 0 800 420">
+      <rect x="40" y="40" width="200" height="140" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+      <text x="140" y="68" text-anchor="middle" font-weight="bold" font-size="13">Client Tier</text>
+      <text x="140" y="100" text-anchor="middle" font-size="11">Responsive Web App (HTML5/CSS3/JS)</text>
+      <text x="140" y="128" text-anchor="middle" font-size="11">Chrome Extension (Manifest V3)</text>
+
+      <rect x="295" y="40" width="230" height="330" rx="8" fill="#ffffff" stroke="#0077ff" stroke-width="2"/>
+      <text x="410" y="68" text-anchor="middle" font-weight="bold" font-size="13" fill="#003566">Django 5.1 Application Tier</text>
+      <rect x="320" y="90" width="180" height="38" rx="5" fill="#dbeafe"/><text x="410" y="114" text-anchor="middle" font-size="12">accounts (Auth &amp; Roles)</text>
+      <rect x="320" y="142" width="180" height="38" rx="5" fill="#dbeafe"/><text x="410" y="166" text-anchor="middle" font-size="12">teams (Groups &amp; Invites)</text>
+      <rect x="320" y="194" width="180" height="38" rx="5" fill="#dbeafe"/><text x="410" y="218" text-anchor="middle" font-size="12">statuses (Expiry &amp; Templates)</text>
+      <rect x="320" y="246" width="180" height="38" rx="5" fill="#dbeafe"/><text x="410" y="270" text-anchor="middle" font-size="12">notifications (Dashboards &amp; API)</text>
+      <rect x="320" y="298" width="180" height="38" rx="5" fill="#f1f5f9"/><text x="410" y="322" text-anchor="middle" font-size="12">WhiteNoise Static Assets</text>
+
+      <rect x="580" y="140" width="180" height="110" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
+      <text x="670" y="175" text-anchor="middle" font-weight="bold" font-size="13">Data Tier</text>
+      <text x="670" y="205" text-anchor="middle" font-size="12">SQLite (db.sqlite3)</text>
+      <text x="670" y="226" text-anchor="middle" font-size="11">Django ORM + Migrations</text>
+
+      <line x1="240" y1="110" x2="295" y2="110" stroke="#0f172a" stroke-width="2"/>
+      <line x1="525" y1="195" x2="580" y2="195" stroke="#0f172a" stroke-width="2"/>
+    </svg>
+  </section>
+</body>
+</html>

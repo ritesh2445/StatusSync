@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% block title %}Teams — StatusSync{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Teams & Groups</h1>
+    <p class="page-subtitle">Create teams, join with invitation codes, and view member availability.</p>
+  </div>
+  <div class="flex-gap">
+    {% if user_profile.is_team_manager or user_profile.is_admin %}
+      <a href="{% url 'create_team' %}" class="btn btn-primary">+ Create Team</a>
+    {% endif %}
+    {% if not user_profile.is_admin %}
+      <a href="{% url 'join_team' %}" class="btn btn-secondary">Join with Code</a>
+    {% endif %}
+  </div>
+</div>
+
+{% if user_profile.is_admin %}
+  <div class="card table-wrap">
+    <div class="card-header">
+      <h2 class="card-title">All Platform Teams</h2>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Team Name</th>
+          <th>Manager</th>
+          <th>Invite Code</th>
+          <th>Members</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for team in all_teams %}
+          <tr>
+            <td><strong>{{ team.name }}</strong><div class="muted">{{ team.description|truncatechars:60 }}</div></td>
+            <td>{{ team.manager.profile.display_name }}</td>
+            <td><span class="invite-box" style="font-size:0.85rem; padding:0.25rem 0.55rem;">{{ team.invite_code }}</span></td>
+            <td>{{ team.member_count }}</td>
+            <td class="flex-gap">
+              <a href="{% url 'team_detail' team.id %}" class="btn btn-secondary btn-sm">Manage</a>
+              <form method="post" action="{% url 'delete_team' team.id %}" onsubmit="return confirm('Delete team {{ team.name }}?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="muted">No teams created yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  {% if managed_teams %}
+    <h2 class="card-title mb-2">Teams You Manage</h2>
+    <div class="grid-3 mb-2">
+      {% for team in managed_teams %}
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">{{ team.name }}</h3>
+            <span class="status-pill badge-primary">{{ team.member_count }} members</span>
+          </div>
+          <p class="muted mb-2">{{ team.description|default:"No description provided." }}</p>
+          <div class="mb-2">
+            <div class="muted" style="font-size:0.75rem; margin-bottom:0.25rem;">INVITATION CODE</div>
+            <div class="invite-box">{{ team.invite_code }}</div>
+          </div>
+          <a href="{% url 'team_detail' team.id %}" class="btn btn-secondary btn-sm">Manage Team →</a>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <h2 class="card-title mt-3 mb-2">Joined Teams</h2>
+  {% if joined_teams %}
+    <div class="grid-3">
+      {% for team in joined_teams %}
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">{{ team.name }}</h3>
+            <span class="status-pill badge-success">Member</span>
+          </div>
+          <p class="muted mb-2">{{ team.description|default:"No description provided." }}</p>
+          <p class="muted mb-2">Manager: <strong>{{ team.manager.profile.display_name }}</strong></p>
+          <div class="flex-gap">
+            <a href="{% url 'team_detail' team.id %}" class="btn btn-secondary btn-sm">View Team</a>
+            <form method="post" action="{% url 'leave_team' team.id %}" onsubmit="return confirm('Leave {{ team.name }}?');">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-danger btn-sm">Leave</button>
+            </form>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card">
+      <p class="muted">You haven't joined any teams yet. <a href="{% url 'join_team' %}">Join a team with an invitation code</a>.</p>
+    </div>
+  {% endif %}
+{% endif %}
+{% endblock %}

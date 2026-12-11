@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% block title %}Team Manager — StatusSync{% endblock %}
+
+{% block content %}
+<div id="dashboardPollConfig"
+     data-poll-url="{% url 'dashboard_poll_api' %}"
+     data-interval="{{ platform_settings.polling_interval_seconds|default:15 }}"></div>
+
+<div class="page-header">
+  <div>
+    <div class="live-pill mb-2"><span class="live-dot"></span> Live Telemetry Active</div>
+    <h1 class="page-title">Team Command</h1>
+    <p class="page-subtitle">Real-time availability across your managed teams.</p>
+  </div>
+  <div class="flex-gap">
+    <a href="{% url 'create_team' %}" class="btn btn-secondary">+ Create Team</a>
+    <a href="{% url 'create_status' %}" class="btn btn-primary">+ Custom Status</a>
+  </div>
+</div>
+
+<!-- Chrono Hero Studio + Instant Status Switcher -->
+<div class="chrono-hero">
+  <div class="flex-gap" style="flex-wrap:nowrap;">
+    <div class="chrono-dial">
+      <svg viewBox="0 0 84 84">
+        <defs>
+          <linearGradient id="neonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#0077FF" />
+            <stop offset="100%" stop-color="#00F0FF" />
+          </linearGradient>
+        </defs>
+        <circle cx="42" cy="42" r="36" class="chrono-track" />
+        <circle cx="42" cy="42" r="36" class="chrono-arc"
+                stroke-dasharray="226"
+                stroke-dashoffset="{% if current_status.is_default_available %}0{% else %}56{% endif %}" />
+      </svg>
+      <span class="status-dot dot-{{ current_status.color_class }}" style="position:absolute; width:14px; height:14px;"></span>
+    </div>
+
+    <div>
+      <div class="flex-gap">
+        <span class="status-pill badge-{{ current_status.color_class }}">{{ current_status.category_label }}</span>
+        {% if not current_status.is_default_available %}
+          <span class="mono" style="color:var(--neon-cyan); font-size:0.86rem;" data-countdown="{{ current_status.remaining_seconds }}">
+            {{ current_status.remaining_display }} remaining
+          </span>
+        {% endif %}
+      </div>
+      <div style="font-size:1.28rem; font-weight:700; margin-top:0.35rem;">{{ current_status.message }}</div>
+      <div class="flex-gap mt-1">
+        {% if not current_status.is_default_available %}
+          <a href="{% url 'edit_status' current_status.id %}" class="muted" style="font-size:0.8rem;">Edit timer</a>
+          <form method="post" action="{% url 'cancel_status' current_status.id %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" style="background:none; border:none; color:var(--danger); cursor:pointer; font-size:0.8rem; font-weight:600;">Cancel & Revert</button>
+          </form>
+        {% else %}
+          <span class="muted">Click a preset on the right to switch instantly</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- 1-Click Instant Status Presets -->
+  <div class="quick-chips">
+    <form method="post" action="{% url 'create_status' %}">{% csrf_token %}<input type="hidden" name="category" value="deep_work"><input type="hidden" name="message" value="Deep Work — heads down"><input type="hidden" name="duration_choice" value="60"><button type="submit" class="chip-btn">⚡ Deep Work · 1h</button></form>
+    <form method="post" action="{% url 'create_status' %}">{% csrf_token %}<input type="hidden" name="category" value="in_meeting"><input type="hidden" name="message" value="In a Meeting"><input type="hidden" name="duration_choice" value="30"><button type="submit" class="chip-btn">🎥 Meeting · 30m</button></form>
+    <form method="post" action="{% url 'create_status' %}">{% csrf_token %}<input type="hidden" name="category" value="break"><input type="hidden" name="message" value="Taking a short break"><input type="hidden" name="duration_choice" value="15"><button type="submit" class="chip-btn">☕ Break · 15m</button></form>
+    <form method="post" action="{% url 'create_status' %}">{% csrf_token %}<input type="hidden" name="category" value="away"><input type="hidden" name="message" value="Stepped away"><input type="hidden" name="duration_choice" value="30"><button type="submit" class="chip-btn">🌙 Away · 30m</button></form>
+  </div>
+</div>
+
+{% if managed_teams %}
+  <div class="stat-strip">
+    <div class="stat-item"><div class="stat-label">Total Members</div><div class="stat-value">{{ counts.total }}</div></div>
+    <div class="stat-item"><div class="stat-label" style="color:var(--success);">Available</div><div class="stat-value" style="color:var(--success);">{{ counts.available }}</div></div>
+    <div class="stat-item"><div class="stat-label" style="color:var(--danger);">Busy / Focus</div><div class="stat-value" style="color:var(--danger);">{{ counts.busy }}</div></div>
+    <div class="stat-item"><div class="stat-label" style="color:var(--warning);">Away / Break</div><div class="stat-value" style="color:var(--warning);">{{ counts.away }}</div></div>
+  </div>
+
+  <div class="grid-sidebar">
+    <div>
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">{{ selected_team.name }}</h2>
+          <div class="muted">Invite Code: <span class="mono" style="color:var(--neon-cyan);">{{ selected_team.invite_code }}</span></div>
+        </div>
+        <a href="{% url 'team_detail' selected_team.id %}" class="btn btn-secondary btn-sm">Manage Team</a>
+      </div>
+
+      {% if team_members_data %}
+        <div class="member-list" id="teammatesBoard">
+          {% for tm in team_members_data %}
+            <div class="member-row" data-member-id="{{ tm.user.id }}">
+              <div class="flex-gap" style="flex-wrap:nowrap;">
+                <div class="avatar-circle">{{ tm.user.profile.display_name|slice:":1"|upper }}</div>
+                <div>
+                  <div class="member-name">{{ tm.user.profile.display_name }}</div>
+                  <div class="muted member-status-msg">{{ tm.status.message }}</div>
+                </div>
+              </div>
+              <div class="flex-gap" style="flex-wrap:nowrap;">
+                <span class="muted mono member-status-rem" style="font-size:0.78rem; color:var(--neon-cyan);">{{ tm.status.remaining_display }}</span>
+                <span class="status-pill badge-{{ tm.status.color_class }}">
+                  <span class="status-dot dot-{{ tm.status.color_class }}"></span> {{ tm.status.category_label }}
+                </span>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="muted">No members yet. Share code <strong class="mono">{{ selected_team.invite_code }}</strong> to invite members.</p>
+      {% endif %}
+    </div>
+
+    <div>
+      <div class="card-header">
+        <h2 class="card-title">Live Stream</h2>
+        <a href="{% url 'status_history' %}" class="muted" style="font-size:0.84rem;">History →</a>
+      </div>
+      {% for st in recent_team_updates %}
+        <div class="section-block" style="padding:0.8rem 0;">
+          <div class="flex-between">
+            <strong>{{ st.user.profile.display_name }}</strong>
+            <span class="status-pill badge-{{ st.color_class }}">{{ st.get_category_display }}</span>
+          </div>
+          <div class="muted mt-1">{{ st.message }} · <span class="nowrap">{{ st.created_at|date:"M d, h:i A" }}</span></div>
+        </div>
+      {% empty %}
+        <p class="muted">No recent updates from team members.</p>
+      {% endfor %}
+    </div>
+  </div>
+{% else %}
+  <div class="section-block">
+    <h2 class="card-title mb-2">You haven't created any teams yet</h2>
+    <a href="{% url 'create_team' %}" class="btn btn-primary">+ Create Your First Team</a>
+  </div>
+{% endif %}
+{% endblock %}

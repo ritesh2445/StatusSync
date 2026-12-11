@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Notifications — StatusSync{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Notifications</h1>
+    <p class="page-subtitle">Status expiry alerts, idle reminders, and system updates.</p>
+  </div>
+  <div class="flex-gap">
+    <button type="button" onclick="enableBrowserNotifications()" class="btn btn-secondary btn-sm">🔔 Enable Browser Alerts</button>
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit" name="mark_all_read" value="1" class="btn btn-primary btn-sm">Mark All Read</button>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  {% for n in notifications_list %}
+    <div class="flex-between" style="padding:0.85rem 0; border-bottom:1px solid rgba(167,183,204,0.12);">
+      <div>
+        <div style="{% if not n.is_read %}font-weight:600; color:var(--text-primary);{% else %}color:var(--text-secondary);{% endif %}">
+          {{ n.message }}
+        </div>
+        <div class="muted" style="font-size:0.78rem;">
+          {{ n.get_notification_type_display }} · {{ n.created_at|date:"M d, Y h:i A" }}
+        </div>
+      </div>
+      {% if not n.is_read %}
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="notif_id" value="{{ n.id }}" />
+          <button type="submit" class="btn btn-secondary btn-sm">Mark Read</button>
+        </form>
+      {% else %}
+        <span class="muted" style="font-size:0.78rem;">Read</span>
+      {% endif %}
+    </div>
+  {% empty %}
+    <p class="muted">You have no notifications yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}

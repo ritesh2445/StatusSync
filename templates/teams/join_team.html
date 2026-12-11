@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Join Team — StatusSync{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div class="card">
+    <h1 class="page-title" style="font-size:1.55rem;">Join a Team</h1>
+    <p class="page-subtitle mb-2">Enter the 8-character invitation code shared by your Team Manager.</p>
+
+    <form method="post">
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="form-group">
+          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}
+            <div class="form-error">{{ field.errors|striptags }}</div>
+          {% endif %}
+        </div>
+      {% endfor %}
+      <button type="submit" class="btn btn-primary" style="width:100%;">Join Team</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

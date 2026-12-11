@@ -1,0 +1,189 @@
+{% extends 'base.html' %}
+{% block title %}My Status — StatusSync{% endblock %}
+
+{% block content %}
+<div id="dashboardPollConfig"
+     data-poll-url="{% url 'dashboard_poll_api' %}"
+     data-interval="{{ platform_settings.polling_interval_seconds|default:15 }}"></div>
+
+<div class="page-header">
+  <div>
+    <div class="live-pill mb-2"><span class="live-dot"></span> Personal Status Active</div>
+    <h1 class="page-title">Hey, {{ user_profile.display_name }}</h1>
+    <p class="page-subtitle">Manage your live availability, focus sessions, and status history.</p>
+  </div>
+  <div class="flex-gap">
+    <button type="button" onclick="enableBrowserNotifications()" class="btn btn-secondary btn-sm">🔔 Alerts</button>
+    <a href="{% url 'create_status' %}" class="btn btn-primary">+ Set Status</a>
+  </div>
+</div>
+
+<!-- Chrono Hero Studio + Instant Status Switcher -->
+<div class="chrono-hero">
+  <div class="flex-gap" style="flex-wrap:nowrap;">
+    <div class="chrono-dial">
+      <svg viewBox="0 0 84 84">
+        <defs>
+          <linearGradient id="neonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#0077FF" />
+            <stop offset="100%" stop-color="#00F0FF" />
+          </linearGradient>
+        </defs>
+        <circle cx="42" cy="42" r="36" class="chrono-track" />
+        <circle cx="42" cy="42" r="36" class="chrono-arc"
+                stroke-dasharray="226"
+                stroke-dashoffset="{% if current_status.is_default_available %}0{% else %}56{% endif %}" />
+      </svg>
+      <span class="status-dot dot-{{ current_status.color_class }}" style="position:absolute; width:14px; height:14px;"></span>
+    </div>
+
+    <div>
+      <div class="flex-gap">
+        <span class="status-pill badge-{{ current_status.color_class }}">{{ current_status.category_label }}</span>
+        {% if not current_status.is_default_available %}
+          <span class="mono" style="color:var(--blue); font-size:0.86rem;" data-countdown="{{ current_status.remaining_seconds }}">
+            {{ current_status.remaining_display }} remaining
+          </span>
+        {% endif %}
+      </div>
+      <div style="font-size:1.28rem; font-weight:700; margin-top:0.35rem;">{{ current_status.message }}</div>
+      <div class="flex-gap mt-1">
+        {% if not current_status.is_default_available %}
+          <a href="{% url 'edit_status' current_status.id %}" class="muted" style="font-size:0.8rem;">Edit timer</a>
+          <form method="post" action="{% url 'cancel_status' current_status.id %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" style="background:none; border:none; color:var(--danger); cursor:pointer; font-size:0.8rem; font-weight:600;">Cancel & Revert</button>
+          </form>
+        {% else %}
+          <span class="muted">Click a preset on the right to switch instantly</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="quick-chips">
+    <form method="post" action="{% url 'create_status' %}">{% csrf_token %}<input type="hidden" name="category" value="deep_work"><input type="hidden" name="message" value="Deep Work — heads down"><input type="hidden" name="duration_choice" value="60"><button type="submit" class="chip-btn">⚡ Deep Work · 1h</button></form>
+    <form method="post" action="{% url 'create_status' %}">{% csrf_token %}<input type="hidden" name="category" value="in_meeting"><input type="hidden" name="message" value="In a Meeting"><input type="hidden" name="duration_choice" value="30"><button type="submit" class="chip-btn">🎥 Meeting · 30m</button></form>
+    <form method="post" action="{% url 'create_status' %}">{% csrf_token %}<input type="hidden" name="category" value="break"><input type="hidden" name="message" value="Taking a short break"><input type="hidden" name="duration_choice" value="15"><button type="submit" class="chip-btn">☕ Break · 15m</button></form>
+    <form method="post" action="{% url 'create_status' %}">{% csrf_token %}<input type="hidden" name="category" value="away"><input type="hidden" name="message" value="Stepped away"><input type="hidden" name="duration_choice" value="30"><button type="submit" class="chip-btn">🌙 Away · 30m</button></form>
+  </div>
+</div>
+
+<!-- Personal Telemetry Strip -->
+<div class="stat-strip">
+  <div class="stat-item">
+    <div class="stat-label">Current State</div>
+    <div class="stat-value" style="font-size:1.55rem; color:var(--blue);">{{ current_status.category_label }}</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-label">Today's Updates</div>
+    <div class="stat-value">{{ today_statuses_count }}</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-label">Total Logged</div>
+    <div class="stat-value">{{ total_statuses_count }}</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-label">Unread Alerts</div>
+    <div class="stat-value" style="color:{% if unread_count > 0 %}var(--warning){% else %}var(--success){% endif %};">{{ unread_count }}</div>
+  </div>
+</div>
+
+<div class="grid-sidebar">
+  <!-- Personal Status History -->
+  <div>
+    <div class="card-header">
+      <h2 class="card-title">Your Recent Statuses</h2>
+      <a href="{% url 'status_history' %}" class="muted" style="font-size:0.84rem;">Full history →</a>
+    </div>
+    <div class="member-list">
+      {% for st in my_history %}
+        <div class="member-row">
+          <div>
+            <strong>{{ st.message }}</strong>
+            <div class="muted" style="font-size:0.78rem;">{{ st.created_at|date:"M d, h:i A" }}</div>
+          </div>
+          <div class="flex-gap" style="flex-wrap:nowrap;">
+            {% if st.is_active %}
+              <span class="mono" style="font-size:0.78rem; color:var(--blue);">{{ st.remaining_display }}</span>
+            {% endif %}
+            <span class="status-pill badge-{{ st.color_class }}">
+              <span class="status-dot dot-{{ st.color_class }}"></span> {{ st.get_category_display }}
+            </span>
+          </div>
+        </div>
+      {% empty %}
+        <p class="muted">No statuses logged yet. Use any preset above or click <strong>+ Set Status</strong>.</p>
+      {% endfor %}
+    </div>
+
+    {% if teammates_data %}
+      <div class="card-header mt-3">
+        <h2 class="card-title">Shared Connections</h2>
+        <a href="{% url 'team_list' %}" class="muted" style="font-size:0.84rem;">Manage →</a>
+      </div>
+      <div class="member-list" id="teammatesBoard">
+        {% for tm in teammates_data %}
+          <div class="member-row" data-member-id="{{ tm.user.id }}">
+            <div class="flex-gap" style="flex-wrap:nowrap;">
+              <div class="avatar-circle">{{ tm.user.profile.display_name|slice:":1"|upper }}</div>
+              <div>
+                <div class="member-name">{{ tm.user.profile.display_name }}</div>
+                <div class="muted member-status-msg">{{ tm.status.message }}</div>
+              </div>
+            </div>
+            <div class="flex-gap" style="flex-wrap:nowrap;">
+              <span class="muted mono member-status-rem" style="font-size:0.78rem; color:var(--blue);">{{ tm.status.remaining_display }}</span>
+              <span class="status-pill badge-{{ tm.status.color_class }}">
+                <span class="status-dot dot-{{ tm.status.color_class }}"></span> {{ tm.status.category_label }}
+              </span>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Right Column: Alerts & Quick Templates -->
+  <div>
+    <div class="section-block" style="padding-top:0;">
+      <div class="card-header">
+        <h2 class="card-title">Notifications</h2>
+        <a href="{% url 'notifications_list' %}" class="muted" style="font-size:0.84rem;">View all</a>
+      </div>
+      {% for n in recent_notifications %}
+        <div style="padding:0.55rem 0; border-bottom:1px solid var(--border);">
+          <div style="font-size:0.86rem; {% if not n.is_read %}color:var(--text-primary); font-weight:600;{% else %}color:var(--text-secondary);{% endif %}">
+            {{ n.message }}
+          </div>
+          <div class="muted" style="font-size:0.75rem;">{{ n.created_at|date:"M d, h:i A" }}</div>
+        </div>
+      {% empty %}
+        <p class="muted">No notifications right now.</p>
+      {% endfor %}
+    </div>
+
+    <div class="section-block">
+      <div class="card-header">
+        <h2 class="card-title">Quick Templates</h2>
+        <a href="{% url 'create_status' %}" class="muted" style="font-size:0.84rem;">Custom →</a>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:0.5rem;">
+        {% for tmpl in quick_templates %}
+          <form method="post" action="{% url 'create_status' %}">
+            {% csrf_token %}
+            <input type="hidden" name="category" value="{{ tmpl.category }}">
+            <input type="hidden" name="message" value="{{ tmpl.message }}">
+            <input type="hidden" name="duration_choice" value="custom">
+            <input type="hidden" name="custom_minutes" value="{{ tmpl.default_duration_minutes }}">
+            <button type="submit" class="chip-btn" style="display:flex; justify-content:space-between; align-items:center;">
+              <span>{{ tmpl.title }}</span>
+              <span class="muted mono" style="font-size:0.75rem;">{{ tmpl.default_duration_minutes }}m</span>
+            </button>
+          </form>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

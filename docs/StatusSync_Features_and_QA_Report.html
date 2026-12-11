@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>StatusSync — Complete Feature Inventory &amp; QA Verification Report</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 14mm 14mm 16mm 14mm;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Inter, Arial, sans-serif;
+    color: #0F172A;
+    background: #FFFFFF;
+    font-size: 9.5pt;
+    line-height: 1.45;
+  }
+  .banner {
+    background: #0F172A;
+    color: #FFFFFF;
+    padding: 18px 22px;
+    border-radius: 8px;
+    border-left: 6px solid #2563EB;
+    margin-bottom: 14px;
+  }
+  .banner .kicker {
+    font-size: 8pt;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #93C5FD;
+    margin-bottom: 4px;
+  }
+  .banner h1 {
+    font-size: 18pt;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .banner .sub {
+    font-size: 9.5pt;
+    color: #CBD5E1;
+  }
+  .meta-bar {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    background: #F8FAFC;
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 8.5pt;
+    color: #334155;
+    margin-bottom: 14px;
+  }
+  .meta-bar strong { color: #0F172A; }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .kpi {
+    border: 1px solid #CBD5E1;
+    border-top: 3px solid #2563EB;
+    border-radius: 6px;
+    padding: 8px 10px;
+    background: #F8FAFC;
+    text-align: center;
+  }
+  .kpi.green { border-top-color: #16A34A; background: #F0FDF4; }
+  .kpi .val { font-size: 14pt; font-weight: 700; color: #0F172A; }
+  .kpi.green .val { color: #15803D; }
+  .kpi .lbl { font-size: 7.5pt; text-transform: uppercase; letter-spacing: 0.04em; color: #475569; font-weight: 600; margin-top: 2px; }
+  h2 {
+    font-size: 12pt;
+    font-weight: 700;
+    color: #0F172A;
+    border-bottom: 2px solid #2563EB;
+    padding-bottom: 3px;
+    margin: 14px 0 8px 0;
+    page-break-after: avoid;
+  }
+  h3 {
+    font-size: 10pt;
+    font-weight: 700;
+    color: #1E3A8A;
+    margin: 10px 0 5px 0;
+    page-break-after: avoid;
+  }
+  p { margin-bottom: 6px; color: #334155; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 10px;
+    font-size: 8.4pt;
+    page-break-inside: auto;
+  }
+  tr { page-break-inside: avoid; page-break-after: auto; }
+  thead { display: table-header-group; }
+  th {
+    background: #0F172A;
+    color: #FFFFFF;
+    text-align: left;
+    padding: 6px 7px;
+    font-weight: 600;
+    font-size: 8pt;
+  }
+  td {
+    padding: 5px 7px;
+    border-bottom: 1px solid #E2E8F0;
+    vertical-align: top;
+    color: #1E293B;
+  }
+  tbody tr:nth-child(even) td { background: #F8FAFC; }
+  .code {
+    font-family: Consolas, 'JetBrains Mono', monospace;
+    font-size: 7.8pt;
+    background: #EFF6FF;
+    color: #1D4ED8;
+    padding: 1px 4px;
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+  .pass {
+    display: inline-block;
+    background: #DCFCE7;
+    color: #15803D;
+    border: 1px solid #86EFAC;
+    font-weight: 700;
+    font-size: 7.3pt;
+    padding: 1px 6px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .box {
+    background: #F8FAFC;
+    border: 1px solid #CBD5E1;
+    border-left: 4px solid #16A34A;
+    border-radius: 6px;
+    padding: 9px 12px;
+    margin-bottom: 10px;
+    page-break-inside: avoid;
+  }
+  .box ul { margin-left: 16px; margin-top: 4px; }
+  .box li { margin-bottom: 3px; color: #334155; }
+  .page-break { page-break-before: always; }
+  .footer-note {
+    margin-top: 14px;
+    padding-top: 8px;
+    border-top: 1px solid #CBD5E1;
+    font-size: 8pt;
+    color: #64748B;
+    display: flex;
+    justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+
+<div class="banner">
+  <div class="kicker">MCA–I SEM–I Mini Project · Feature Inventory &amp; End-to-End QA Report</div>
+  <h1>StatusSync — Complete Features &amp; Verification Report</h1>
+  <div class="sub">Aligned 1:1 with StatusSync_Presentation.pptx · Authenticated, Tested &amp; Verified Locally and on Live Vercel Production</div>
+</div>
+
+<div class="meta-bar">
+  <div><strong>Student:</strong> Ritesh Martawar (Roll No. 26341)</div>
+  <div><strong>Guide:</strong> Ms. Kumudini Manwar (SIOM-MCA, Pune)</div>
+  <div><strong>Live URL:</strong> https://statussync-five.vercel.app</div>
+  <div><strong>Date:</strong> 11th December 2026</div>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi green"><div class="val">42 / 42</div><div class="lbl">PPT Features Passed</div></div>
+  <div class="kpi green"><div class="val">14 / 14</div><div class="lbl">Django Unit Tests</div></div>
+  <div class="kpi green"><div class="val">21 / 21</div><div class="lbl">Live Browser Pages</div></div>
+  <div class="kpi green"><div class="val">0</div><div class="lbl">Console / JS Errors</div></div>
+  <div class="kpi green"><div class="val">0</div><div class="lbl">Dead Links / CTAs</div></div>
+</div>
+
+<h2>1. Authentication Services &amp; Security Hardening Summary</h2>
+<div class="box">
+  <strong>All Authentication &amp; Authorization Services Configured and Verified (Local + Vercel Production):</strong>
+  <ul>
+    <li><strong>Registration &amp; Login:</strong> Role-aware registration (<span class="code">/register/</span>), username or email login (<span class="code">/login/</span>), PBKDF2 password hashing, inactive-account block, and safe <span class="code">?next=</span> redirect validation using Django's <span class="code">url_has_allowed_host_and_scheme</span> (blocks open redirects).</li>
+    <li><strong>Password Management:</strong> Authenticated <em>Change Password</em> (<span class="code">/password-change/</span>) preserving active sessions via <span class="code">update_session_auth_hash</span>, plus full 4-step <em>Email Password Reset</em> (<span class="code">/password-reset/</span> → <span class="code">/reset/&lt;uidb64&gt;/&lt;token&gt;/</span>) wired for SMTP via environment variables with safe console fallback.</li>
+    <li><strong>Profile &amp; Token Auth:</strong> Personal profile editing (<span class="code">/profile/</span>) with duplicate-email rejection, plus per-user 48-char cryptographic <span class="code">X-API-Token</span> for Chrome Manifest V3 extension endpoints with one-click token regeneration.</li>
+    <li><strong>Backend RBAC &amp; CSRF:</strong> Enforced via <span class="code">@login_required</span>, <span class="code">@role_required</span>, manager team ownership isolation, Admin self-deletion protection, CSRF tokens on every POST form, and HTTPS secure cookies (<span class="code">SECURE_PROXY_SSL_HEADER</span>) on Vercel.</li>
+  </ul>
+</div>
+
+<h2>2. Complete Feature Matrix (Mapped to StatusSync PPT Slides 2–9)</h2>
+
+<h3>Module 1: Profile &amp; Authentication (<span class="code">accounts/</span> — PPT Slides 4, 5, 9)</h3>
+<table>
+  <thead><tr><th style="width:6%">#</th><th style="width:24%">Feature</th><th style="width:18%">Route / Endpoint</th><th style="width:14%">Roles</th><th style="width:28%">Verification Details</th><th style="width:10%">Status</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>Public Landing Page</td><td><span class="code">/</span></td><td>Guest</td><td>Overview, Live Board preview, Sign In, Get Started &amp; Docs CTAs</td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>2</td><td>User Registration</td><td><span class="code">/register/</span></td><td>Guest</td><td>Role selection (Member/Manager/Admin), unique username/email, password match</td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>3</td><td>Username / Email Login</td><td><span class="code">/login/</span></td><td>All</td><td>Authenticates by username or email; blocks deactivated users; safe next URL</td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>4</td><td>Secure Logout</td><td><span class="code">/logout/</span></td><td>All Auth</td><td>Clears session &amp; redirects cleanly to <span class="code">/login/</span> with notice</td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>5</td><td>Profile View &amp; Edit</td><td><span class="code">/profile/</span></td><td>All Auth</td><td>Updates name, email (with uniqueness guard), job title &amp; bio</td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>6</td><td>API Token Regeneration</td><td><span class="code">/profile/</span></td><td>All Auth</td><td>Generates fresh 48-char hex token for Chrome extension auth</td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>7</td><td>Change Password (Logged In)</td><td><span class="code">/password-change/</span></td><td>All Auth</td><td>Verifies current password, hashes new password, keeps session active</td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>8</td><td>Email Password Reset Flow</td><td><span class="code">/password-reset/</span></td><td>All</td><td>Generates signed reset token email; SMTP env vars + console fallback</td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>9</td><td>Account Settings &amp; Help Docs</td><td><span class="code">/settings/</span>, <span class="code">/help/</span></td><td>All</td><td>Personal notification toggles, Security links &amp; Chrome extension guide</td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>10</td><td>Admin User Management</td><td><span class="code">/manage/users/</span></td><td>Admin</td><td>Search/filter users, edit profile/role/active state, block self-delete</td><td><span class="pass">PASS</span></td></tr>
+  </tbody>
+</table>
+
+<h3>Module 2: Team &amp; Group Management (<span class="code">teams/</span> — PPT Slides 4, 5, 7)</h3>
+<table>
+  <thead><tr><th style="width:6%">#</th><th style="width:24%">Feature</th><th style="width:18%">Route / Endpoint</th><th style="width:14%">Roles</th><th style="width:28%">Verification Details</th><th style="width:10%">Status</th></tr></thead>
+  <tbody>
+    <tr><td>11</td><td>Create Team &amp; Invite Code</td><td><span class="code">/teams/create/</span></td><td>Manager, Admin</td><td>Creates team with auto-generated unique 8-character cryptographic code</td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>12</td><td>Team Listing</td><td><span class="code">/teams/</span></td><td>All Auth</td><td>Shows joined teams (Member), managed teams (Manager), or all teams (Admin)</td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>13</td><td>Join Team via Invite Code</td><td><span class="code">/teams/join/</span></td><td>Member, Manager</td><td>Case-insensitive code lookup; cleanly rejects invalid/unknown codes</td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>14</td><td>Team Detail &amp; Live Board</td><td><span class="code">/teams/&lt;id&gt;/</span></td><td>Authorized</td><td>Displays invite code, member statuses, and team management controls</td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>15</td><td>Regenerate Invite Code</td><td><span class="code">/teams/&lt;id&gt;/</span></td><td>Manager, Admin</td><td>Rotates team invite code to a new unique 8-char code on demand</td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>16</td><td>Remove Team Member</td><td><span class="code">/teams/&lt;id&gt;/remove/&lt;uid&gt;/</span></td><td>Manager, Admin</td><td>Removes specified member from managed team cleanly via POST</td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>17</td><td>Leave Joined Team</td><td><span class="code">/teams/&lt;id&gt;/leave/</span></td><td>Member</td><td>Removes own membership and updates dashboard immediately</td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>18</td><td>Cross-Manager Team Isolation</td><td><span class="code">/teams/&lt;id&gt;/</span></td><td>Manager</td><td>Blocks Manager A from viewing/editing Manager B's private teams (302)</td><td><span class="pass">PASS</span></td></tr>
+  </tbody>
+</table>
+
+<div class="page-break"></div>
+
+<h3>Module 3: Status Update &amp; Auto-Expiry Engine (<span class="code">statuses/</span> — PPT Slides 5, 6, 7)</h3>
+<table>
+  <thead><tr><th style="width:6%">#</th><th style="width:24%">Feature</th><th style="width:18%">Route / Endpoint</th><th style="width:14%">Roles</th><th style="width:28%">Verification Details</th><th style="width:10%">Status</th></tr></thead>
+  <tbody>
+    <tr><td>19</td><td>8 Status Categories</td><td><span class="code">/statuses/create/</span></td><td>All Auth</td><td>Available, Busy, In a Meeting, Deep Work, On Break, Away, Working Remotely, Custom</td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>20</td><td>Preset &amp; Custom Durations</td><td><span class="code">/statuses/create/</span></td><td>All Auth</td><td>15m, 30m, 1h, 2h, and custom minute durations with JS toggle</td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>21</td><td>1-Click Dashboard Presets</td><td><span class="code">/statuses/create/</span></td><td>Member, Manager</td><td>Deep Work 1h, Meeting 30m, Break 15m, Away 30m post immediately</td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>22</td><td>Quick Template Auto-Fill</td><td><span class="code">/statuses/create/</span></td><td>All Auth</td><td>Clicking Admin template pill fills category, message &amp; duration via JS</td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>23</td><td>Edit Active Status</td><td><span class="code">/statuses/&lt;id&gt;/edit/</span></td><td>Owner</td><td>Updates category, message, and expiry timestamp of active status</td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>24</td><td>Cancel &amp; Revert to Available</td><td><span class="code">/statuses/&lt;id&gt;/cancel/</span></td><td>Owner</td><td>Marks active status inactive and immediately reverts display to Available</td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>25</td><td>Status History Log</td><td><span class="code">/statuses/history/</span></td><td>All Auth</td><td>Displays personal history plus team history for Team Managers</td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>26</td><td>Dual Automatic Expiry</td><td>Service + CLI</td><td>System</td><td>Timezone-aware server expiry on views/poll + <span class="code">manage.py expire_statuses</span></td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>27</td><td>Admin Moderation &amp; Templates</td><td><span class="code">/statuses/manage/</span>, <span class="code">/statuses/templates/</span></td><td>Admin</td><td>Moderates/deletes statuses; creates &amp; deletes global <span class="code">StatusTemplate</span>s</td><td><span class="pass">PASS</span></td></tr>
+  </tbody>
+</table>
+
+<h3>Module 4: Role Dashboards &amp; Notifications (<span class="code">notifications/</span> — PPT Slides 4, 5, 6, 8)</h3>
+<table>
+  <thead><tr><th style="width:6%">#</th><th style="width:24%">Feature</th><th style="width:18%">Route / Endpoint</th><th style="width:14%">Roles</th><th style="width:28%">Verification Details</th><th style="width:10%">Status</th></tr></thead>
+  <tbody>
+    <tr><td>28</td><td>Member Personal Dashboard</td><td><span class="code">/dashboard/</span></td><td>Member</td><td>Live dial, 1s countdown, 4 quick presets, stats, history, alerts &amp; team board</td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>29</td><td>Team Manager Dashboard</td><td><span class="code">/dashboard/</span></td><td>Manager</td><td>Consolidated member counts (Total, Available, Busy/Focus, Away/Break) + stream</td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>30</td><td>Administrator Dashboard</td><td><span class="code">/dashboard/</span></td><td>Admin</td><td>Real DB counts (Users, Members, Managers, Teams, Active Statuses) + shortcuts</td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>31</td><td>Real-Time AJAX Polling</td><td><span class="code">/api/dashboard-poll/</span></td><td>All Auth</td><td>Refreshes unread badge &amp; teammate board cards every 15s without reload</td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>32</td><td>Pre-Expiry Warning Alerts</td><td>Auto Service</td><td>All Auth</td><td>Triggers deduplicated warning inside Admin-configured expiry window (5m)</td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>33</td><td>No-Active-Status Reminders</td><td>Auto Service</td><td>All Auth</td><td>Notifies idle users once per cooldown window without duplicates</td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>34</td><td>Notification Center</td><td><span class="code">/notifications/</span></td><td>All Auth</td><td>Lists notification history with Mark Read &amp; Mark All Read actions</td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>35</td><td>Per-User Preferences</td><td><span class="code">/settings/</span></td><td>All Auth</td><td>Saves <span class="code">NotificationPreference</span> (expiry, idle, desktop notification toggles)</td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>36</td><td>Admin Global Settings</td><td><span class="code">/manage/settings/</span></td><td>Admin</td><td>Controls warning window, polling interval, extension enabled &amp; banner text</td><td><span class="pass">PASS</span></td></tr>
+  </tbody>
+</table>
+
+<h3>Module 5: Chrome Manifest V3 Extension &amp; Vercel Deployment (<span class="code">extension/</span> — PPT Slides 5, 9)</h3>
+<table>
+  <thead><tr><th style="width:6%">#</th><th style="width:24%">Feature</th><th style="width:18%">Route / Endpoint</th><th style="width:14%">Roles</th><th style="width:28%">Verification Details</th><th style="width:10%">Status</th></tr></thead>
+  <tbody>
+    <tr><td>37</td><td>Extension Token Login API</td><td><span class="code">/api/ext/login/</span></td><td>All Auth</td><td>Authenticates user via JSON POST &amp; returns <span class="code">api_token</span> + role metadata</td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>38</td><td>Extension State &amp; Team API</td><td><span class="code">/api/ext/state/</span></td><td>Token Auth</td><td>Returns live status, teammates, Admin templates &amp; banner; rejects bad token (401)</td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>39</td><td>Extension Set &amp; Cancel API</td><td><span class="code">/api/ext/status/</span></td><td>Token Auth</td><td>Publishes or cancels status directly from Chrome toolbar popup</td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>40</td><td>Manifest V3 Alarms &amp; Guide</td><td><span class="code">extension/</span></td><td>Member, Manager</td><td>Service worker expiry alerts, Member/Manager guide &amp; Vercel HTTPS permission</td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>41</td><td>Minimalist Light UI &amp; Assets</td><td><span class="code">/static/css/styles.css</span></td><td>All</td><td>Zero-framework CSS3, WhiteNoise compressed serving, responsive breakpoints</td><td><span class="pass">PASS</span></td></tr>
+    <tr><td>42</td><td>Vercel Serverless Production</td><td><span class="code">statussync-five.vercel.app</span></td><td>Public</td><td>Python 3.12 Lambda, auto SQLite <span class="code">/tmp</span> bootstrap + demo seed, 0 runtime errors</td><td><span class="pass">PASS</span></td></tr>
+  </tbody>
+</table>
+
+<div class="page-break"></div>
+
+<h2>3. Automated QA Suite &amp; Live Browser Audit Evidence</h2>
+
+<h3>A. Automated Django Test Suite (<span class="code">python manage.py test -v 2</span> — 14 / 14 Passed)</h3>
+<table>
+  <thead><tr><th style="width:6%">#</th><th style="width:44%">Test Case Name</th><th style="width:40%">Coverage Scope</th><th style="width:10%">Result</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td><span class="code">test_registration_and_login_flow</span></td><td>Registration, profile creation, logout, login by email</td><td><span class="pass">OK</span></td></tr>
+    <tr><td>2</td><td><span class="code">test_auth_security_password_change_and_reset</span></td><td>Inactive user block, open-redirect block, password change, reset email</td><td><span class="pass">OK</span></td></tr>
+    <tr><td>3</td><td><span class="code">test_profile_edit_duplicate_email_and_token_regen</span></td><td>Duplicate email validation, profile update, API token rotation</td><td><span class="pass">OK</span></td></tr>
+    <tr><td>4</td><td><span class="code">test_role_based_access</span></td><td>Member blocked from Admin/Manager endpoints; Admin granted</td><td><span class="pass">OK</span></td></tr>
+    <tr><td>5</td><td><span class="code">test_team_creation_join_and_leave</span></td><td>Team creation, 8-char invite code, member join &amp; leave</td><td><span class="pass">OK</span></td></tr>
+    <tr><td>6</td><td><span class="code">test_team_manager_member_removal_and_code_regeneration</span></td><td>Code regeneration, member removal, invalid invite code rejection</td><td><span class="pass">OK</span></td></tr>
+    <tr><td>7</td><td><span class="code">test_status_creation_and_automatic_expiry</span></td><td>Status creation, overdue timestamp expiry, auto-revert to Available</td><td><span class="pass">OK</span></td></tr>
+    <tr><td>8</td><td><span class="code">test_status_edit_cancel_and_all_eight_categories</span></td><td>All 8 categories, custom minutes, edit active status, cancel status</td><td><span class="pass">OK</span></td></tr>
+    <tr><td>9</td><td><span class="code">test_dashboards_and_notifications</span></td><td>Member expiry warning generation, Member &amp; Admin dashboard renders</td><td><span class="pass">OK</span></td></tr>
+    <tr><td>10</td><td><span class="code">test_account_settings_and_expire_command</span></td><td><span class="code">NotificationPreference</span> save, Working Remotely, <span class="code">expire_statuses</span> CLI</td><td><span class="pass">OK</span></td></tr>
+    <tr><td>11</td><td><span class="code">test_admin_user_status_template_and_settings_management</span></td><td>Self-delete block, user edit, status moderation, template CRUD, settings</td><td><span class="pass">OK</span></td></tr>
+    <tr><td>12</td><td><span class="code">test_notifications_dedup_mark_read_and_extension_cancel_and_401</span></td><td>Idle alert deduplication, mark all read, 401 guard, extension cancel</td><td><span class="pass">OK</span></td></tr>
+    <tr><td>13</td><td><span class="code">test_chrome_extension_api</span></td><td>Extension login, status publish, and state polling JSON endpoints</td><td><span class="pass">OK</span></td></tr>
+    <tr><td>14</td><td><span class="code">test_all_pages_render_without_error</span></td><td>Every Guest, Member, Manager (incl. isolation), and Admin route</td><td><span class="pass">OK</span></td></tr>
+  </tbody>
+</table>
+
+<h3>B. Live Browser &amp; CTA Verification Matrix (21 Pages · 44 Buttons · 0 Console Errors)</h3>
+<table>
+  <thead><tr><th style="width:16%">User State</th><th style="width:36%">Pages Inspected in Live Chrome</th><th style="width:30%">Interactive CTAs Tested</th><th style="width:18%">Console / Net</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Guest</strong></td><td><span class="code">/</span>, <span class="code">/register/</span>, <span class="code">/login/</span>, <span class="code">/password-reset/</span>, <span class="code">/help/</span></td><td>Brand emblem, Sign In, Get Started, Docs, Forgot Password links</td><td><span class="pass">0 Errors / 200 OK</span></td></tr>
+    <tr><td><strong>Member</strong> (<span class="code">priya</span>)</td><td><span class="code">/dashboard/</span>, <span class="code">/statuses/create/</span>, <span class="code">/statuses/history/</span>, <span class="code">/teams/</span>, <span class="code">/teams/join/</span>, <span class="code">/notifications/</span>, <span class="code">/profile/</span>, <span class="code">/settings/</span>, <span class="code">/password-change/</span></td><td>1-click "Deep Work · 1h" preset, live 1s countdown, Quick Template auto-fill, Cancel &amp; Revert to Available, Logout</td><td><span class="pass">0 Errors / 200 OK</span></td></tr>
+    <tr><td><strong>Manager</strong> (<span class="code">manager</span>)</td><td><span class="code">/dashboard/</span>, <span class="code">/teams/</span>, <span class="code">/teams/1/</span>, <span class="code">/teams/create/</span></td><td>Consolidated availability KPIs, Manage Team, Invite Code display, Logout</td><td><span class="pass">0 Errors / 200 OK</span></td></tr>
+    <tr><td><strong>Admin</strong> (<span class="code">admin</span>)</td><td><span class="code">/dashboard/</span>, <span class="code">/manage/users/</span>, <span class="code">/statuses/manage/</span>, <span class="code">/statuses/templates/</span>, <span class="code">/manage/settings/</span></td><td>Real DB platform stats, Users search/manage, Moderation, Templates, Settings, Logout</td><td><span class="pass">0 Errors / 200 OK</span></td></tr>
+    <tr><td><strong>Vercel Prod</strong></td><td><span class="code">https://statussync-five.vercel.app</span> (Web + API)</td><td>Landing, WhiteNoise CSS, CSRF HTTPS login → Dashboard, Extension Login &amp; State API</td><td><span class="pass">0 Runtime Errors</span></td></tr>
+  </tbody>
+</table>
+
+<h3>C. Issues Discovered &amp; Fixed During QA</h3>
+<div class="box">
+  <ul>
+    <li><strong>Added Logged-In Change Password Service (<span class="code">/password-change/</span>):</strong> Wired Django <span class="code">PasswordChangeForm</span> + <span class="code">update_session_auth_hash</span> and linked directly from Account Settings.</li>
+    <li><strong>Hardened Login Redirect &amp; Email Uniqueness:</strong> Added <span class="code">url_has_allowed_host_and_scheme</span> validation on <span class="code">?next=</span> redirects, preserved <span class="code">next</span> across POST, and prevented duplicate emails in <span class="code">ProfileUpdateForm</span>.</li>
+    <li><strong>Fixed Sign-In Emblem &amp; Built-In Form Styling:</strong> Updated <span class="code">login.html</span> emblem from stale <span class="code">.brand-emblem</span> to crisp <span class="code">.brand-mark</span>, and styled all <span class="code">.form-group input</span> controls for Django's built-in password forms.</li>
+    <li><strong>Added Full SMTP Configuration Support:</strong> Exposed <span class="code">DJANGO_EMAIL_HOST</span>, <span class="code">PORT</span>, <span class="code">USE_TLS</span>, <span class="code">USER</span>, and <span class="code">PASSWORD</span> in <span class="code">config/settings.py</span> and <span class="code">.env.example</span> while keeping safe console fallback.</li>
+  </ul>
+</div>
+
+<div class="footer-note">
+  <div>StatusSync — MCA–I SEM–I Mini Project | Sinhgad Institute of Management (SIOM-MCA), Pune</div>
+  <div>QA Verified: 11th December 2026 | All 42 Features Operational</div>
+</div>
+
+</body>
+</html>

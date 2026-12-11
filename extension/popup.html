@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StatusSync Companion</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="ext-header">
+    <div class="ext-brand">
+      <span class="orb">⚡</span>
+      <span>StatusSync</span>
+    </div>
+    <button id="logoutBtn" class="btn-ghost hidden" type="button">Logout</button>
+  </header>
+
+  <!-- Login View -->
+  <section id="loginView" class="panel">
+    <h2>Connect to StatusSync</h2>
+    <p class="muted">Sign in with your StatusSync account to sync your availability.</p>
+    <form id="loginForm">
+      <label>Server URL</label>
+      <input type="text" id="serverUrl" value="http://127.0.0.1:8000" required />
+      <label>Username or Email</label>
+      <input type="text" id="username" placeholder="e.g. ritesh_s" required />
+      <label>Password</label>
+      <input type="password" id="password" placeholder="Password" required />
+      <button type="submit" class="btn-primary">Sign In</button>
+      <div id="loginError" class="error-text hidden"></div>
+    </form>
+  </section>
+
+  <!-- Main Companion View -->
+  <section id="mainView" class="hidden">
+    <div class="tabs">
+      <button class="tab active" data-tab="statusTab" type="button">Status</button>
+      <button class="tab" data-tab="teamTab" type="button">Team</button>
+      <button class="tab" data-tab="guideTab" type="button">Guide</button>
+    </div>
+
+    <div id="announcementBanner" class="announcement hidden"></div>
+
+    <!-- Status Tab -->
+    <div id="statusTab" class="tab-content active">
+      <div class="card">
+        <div class="card-top">
+          <span class="muted" id="userLabel">Signed in</span>
+          <span id="currentBadge" class="badge badge-success">Available</span>
+        </div>
+        <div id="currentMessage" class="current-msg">Available for collaboration</div>
+        <div id="currentCountdown" class="countdown"></div>
+        <button id="cancelStatusBtn" class="btn-danger hidden" type="button">Cancel & Revert to Available</button>
+      </div>
+
+      <form id="statusForm" class="card">
+        <h3>Quick Update</h3>
+        <select id="statusCategory">
+          <option value="busy">Busy</option>
+          <option value="in_meeting">In a Meeting</option>
+          <option value="deep_work">Deep Work</option>
+          <option value="break">On Break</option>
+          <option value="away">Away</option>
+          <option value="working_remotely">Working Remotely</option>
+          <option value="available">Available</option>
+          <option value="custom">Custom</option>
+        </select>
+        <input type="text" id="statusMessage" placeholder="What are you doing?" required />
+        <select id="statusDuration">
+          <option value="15">15 minutes</option>
+          <option value="30" selected>30 minutes</option>
+          <option value="60">1 hour</option>
+          <option value="120">2 hours</option>
+        </select>
+        <button type="submit" class="btn-primary">Update Status</button>
+      </form>
+
+      <div class="card">
+        <h3>Quick Templates</h3>
+        <div id="templatesList" class="templates-grid"></div>
+      </div>
+    </div>
+
+    <!-- Team Tab -->
+    <div id="teamTab" class="tab-content">
+      <div class="card">
+        <div class="card-top">
+          <h3>Team Availability</h3>
+          <button id="refreshBtn" class="btn-ghost" type="button">↻ Refresh</button>
+        </div>
+        <div id="teammatesList" class="teammates-list"></div>
+      </div>
+    </div>
+
+    <!-- Guide Tab -->
+    <div id="guideTab" class="tab-content">
+      <div class="card">
+        <h3>Using StatusSync</h3>
+        <ul class="guide-list">
+          <li><strong>Set Status:</strong> Pick a category, message, and duration. Your status auto-expires back to Available.</li>
+          <li><strong>Expiry Alerts:</strong> Chrome will notify you before your active status expires.</li>
+          <li><strong>Team View:</strong> Switch to the Team tab to see live teammate availability without interrupting them.</li>
+        </ul>
+      </div>
+      <div id="managerGuide" class="card hidden">
+        <h3>Team Manager Guidance</h3>
+        <ul class="guide-list">
+          <li>Create teams and share 8-character invite codes from the web dashboard.</li>
+          <li>Monitor consolidated team availability (Available, Busy, Away) in real time.</li>
+          <li>Review team status history to coordinate schedules smoothly.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <script src="popup.js"></script>
+</body>
+</html>

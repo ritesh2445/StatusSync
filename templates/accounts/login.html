@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Sign In — StatusSync{% endblock %}
+
+{% block content %}
+<div class="auth-stage">
+  <div class="auth-wrapper">
+    <div class="card">
+      <div class="flex-gap mb-2">
+        <span class="brand-mark" style="width:36px;height:36px;border-radius:8px;flex-shrink:0;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 12c2.5-4 5-4 7.5 0s5 4 7.5 0 3.5-2 5-2"/>
+            <circle cx="12" cy="12" r="9" stroke-opacity="0.35"/>
+          </svg>
+        </span>
+        <div>
+          <h1 class="page-title" style="font-size:1.55rem;">Sign in to StatusSync</h1>
+          <p class="page-subtitle" style="margin-top:0;">Personal availability & real-time status sync</p>
+        </div>
+      </div>
+
+      <form method="post">
+        {% csrf_token %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}" />{% endif %}
+        <div class="form-group">
+          <label class="form-label" for="id_username">Username or Email</label>
+          <input type="text" name="username" id="id_username" class="form-input" placeholder="e.g. manager or you@example.com" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="id_password">Password</label>
+          <input type="password" name="password" id="id_password" class="form-input" placeholder="Enter your password" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Sign In</button>
+      </form>
+
+      <p class="muted mt-2" style="text-align:center;">
+        <a href="{% url 'password_reset' %}">Forgot password?</a> · <a href="{% url 'register' %}">Create an account</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

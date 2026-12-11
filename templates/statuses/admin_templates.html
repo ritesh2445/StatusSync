@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}Status Templates — StatusSync{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Status Templates</h1>
+    <p class="page-subtitle">Manage quick-select templates shared across the web app and Chrome extension.</p>
+  </div>
+</div>
+
+<div class="grid-sidebar">
+  <div class="card table-wrap">
+    <div class="card-header">
+      <h2 class="card-title">Active & Saved Templates</h2>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Category</th>
+          <th>Message</th>
+          <th>Duration</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in templates_list %}
+          <tr>
+            <td><strong>{{ t.title }}</strong></td>
+            <td><span class="status-pill badge-primary">{{ t.get_category_display }}</span></td>
+            <td>{{ t.message }}</td>
+            <td>{{ t.default_duration_minutes }}m</td>
+            <td>
+              <form method="post" action="{% url 'admin_delete_template' t.id %}" onsubmit="return confirm('Delete template {{ t.title }}?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="muted">No templates yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Add New Template</h2>
+    </div>
+    <form method="post">
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="form-group">
+          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}<div class="form-error">{{ field.errors|striptags }}</div>{% endif %}
+        </div>
+      {% endfor %}
+      <button type="submit" class="btn btn-primary">Create Template</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

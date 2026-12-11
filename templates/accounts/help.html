@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Help & Documentation — StatusSync{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Help & Documentation</h1>
+    <p class="page-subtitle">Quick guide to using StatusSync for individuals, teams, and the Chrome companion.</p>
+  </div>
+  <a href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'login' %}{% endif %}" class="btn btn-secondary">← Back</a>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2 class="card-title mb-2">1. Setting & Expiring Statuses</h2>
+    <p class="muted">Use <strong>Set Status</strong> or any 1-click preset on your dashboard to publish what you're doing (Deep Work, In a Meeting, On Break, Working Remotely, Away, or Custom) with a duration. When the timer reaches zero, StatusSync automatically reverts your availability to <strong>Available</strong>.</p>
+  </div>
+  <div class="card">
+    <h2 class="card-title mb-2">2. Teams & Invitation Codes</h2>
+    <p class="muted">Team Managers can create teams and share the generated 8-character invitation code. Members can join via <strong>Teams → Join with Code</strong> and view live teammate availability in real time.</p>
+  </div>
+  <div class="card">
+    <h2 class="card-title mb-2">3. Chrome Extension Setup</h2>
+    <p class="muted">Open <code>chrome://extensions/</code> in Google Chrome, enable <strong>Developer mode</strong>, click <strong>Load unpacked</strong>, and select the <code>extension/</code> folder. Sign in with your StatusSync credentials to update your status from any tab.</p>
+  </div>
+  <div class="card">
+    <h2 class="card-title mb-2">4. Notifications & Preferences</h2>
+    <p class="muted">Enable browser notifications on your dashboard and customize expiry/idle reminders anytime in <a href="{% url 'account_settings' %}">Account Settings</a>.</p>
+  </div>
+</div>
+{% endblock %}

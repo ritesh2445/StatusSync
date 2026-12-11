@@ -1,0 +1,10 @@
+# Exclude non-runtime assets from the Vercel serverless bundle
+docs/
+extension/
+staticfiles/
+db.sqlite3
+__pycache__/
+*.py[cod]
+.vscode/
+.env
+.git/
